@@ -1,0 +1,44 @@
+# Illustrative read-only policy shape; no code in this repo loads this file.
+policy:
+  id: finance-readonly-mysql-v1
+  description: >
+    Finance MySQL sources are read-only. Mutation operations are denied
+    at both the policy layer (deny rule below) and the adapter layer
+    (cfg.ReadOnly=true issues SET TRANSACTION READ ONLY). Cross-tenant reads require operator approval before the
+    dispatcher routes the request.
+
+  adapter: mysql
+
+  source_allowlist:
+    - finance-mysql-primary
+    - finance-mysql-replica-us-east
+    - finance-mysql-replica-eu-west
+
+  # Evaluated in order; first match wins; no match is DENY.
+  verb_rules:
+    - verbs: [select, get, scan, count]
+      decision: allow
+
+    - verbs: [insert, update, upsert, delete]
+      decision: deny
+      reason: "finance MySQL sources are read-only; mutation operations are prohibited"
+
+    - verbs: [subscribe]
+      decision: deny
+      reason: "subscriptions on finance sources require explicit policy approval"
+
+  cross_tenant_rules:
+    - condition: requesting_tenant != source_tenant
+      decision: require_approval
+      approval_scope: cross_tenant_finance_read
+      reason: >
+        Cross-tenant reads on finance MySQL data require an operator-
+        approved token. Contact the data-governance team to request
+        access.
+
+  timeout_overrides:
+    statement_timeout: 10s
+
+  max_in_flight: 200
+
+  audit_level: full

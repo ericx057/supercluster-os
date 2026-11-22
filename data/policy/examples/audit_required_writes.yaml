@@ -1,0 +1,17 @@
+# Every write is fully audited regardless of agent-level audit level.
+# The rule-level audit_required=yes forces full audit even if the
+# agent block downgrades the default level later.
+schema_version: 1
+agents:
+  finance_agent:
+    audit:
+      level: full
+    sources:
+      ledger:
+        operations:
+          - verb: write
+            schema: ledger
+            tables: [transactions]
+            audit_required: yes
+            constraints:
+              - "amount < 10000"

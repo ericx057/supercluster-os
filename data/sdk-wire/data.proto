@@ -1,0 +1,284 @@
+// No Well-Known Type imports: timestamps are (sec, nano) pairs and durations are int64 nanoseconds.
+// Field numbers and enum integers are wire-stable; 100-199 is reserved in every message.
+syntax = "proto3";
+
+package supercluster.data.v1;
+
+option go_package = "github.com/supercluster/data/sdk-wire;sdkwire";
+
+// Mirrors core.FilterOp integers exactly.
+enum FilterOp {
+  FILTER_OP_UNSPECIFIED = 0;
+  FILTER_OP_EQ = 1;
+  FILTER_OP_NE = 2;
+  FILTER_OP_LT = 3;
+  FILTER_OP_LE = 4;
+  FILTER_OP_GT = 5;
+  FILTER_OP_GE = 6;
+  FILTER_OP_IN = 7;
+  FILTER_OP_NOT_IN = 8;
+  FILTER_OP_AND = 9;
+  FILTER_OP_OR = 10;
+  FILTER_OP_NOT = 11;
+  FILTER_OP_EXISTS = 12;
+  FILTER_OP_REGEX = 13;
+  FILTER_OP_BETWEEN = 14;
+}
+
+// Mirrors core.ConsistencyModel integers exactly.
+enum ConsistencyModel {
+  CONSISTENCY_UNSPECIFIED = 0;
+  CONSISTENCY_LINEARIZABLE = 1;
+  CONSISTENCY_STRONG = 2;
+  CONSISTENCY_SNAPSHOT = 3;
+  CONSISTENCY_REPEATABLE_READ = 4;
+  CONSISTENCY_READ_COMMITTED = 5;
+  CONSISTENCY_BOUNDED_STALENESS = 6;
+  CONSISTENCY_READ_AFTER_WRITE = 7;
+  CONSISTENCY_EVENTUAL = 8;
+}
+
+// Mirrors core.ErrorCode integers exactly, including INTERNAL_ERROR=99; 45..98 is reserved.
+enum ErrorCode {
+  ERROR_CODE_OK = 0;
+  ERROR_CODE_PERMISSION_DENIED = 1;
+  ERROR_CODE_RATE_LIMITED = 2;
+  ERROR_CODE_INVALID_QUERY = 3;
+  ERROR_CODE_SOURCE_UNAVAILABLE = 4;
+  ERROR_CODE_QUERY_TIMEOUT = 5;
+  ERROR_CODE_RESULT_TOO_LARGE = 6;
+  ERROR_CODE_QUERY_TOO_EXPENSIVE = 7;
+  ERROR_CODE_SCHEMA_NOT_FOUND = 8;
+  ERROR_CODE_POLICY_TIMEOUT = 9;
+  ERROR_CODE_APPROVAL_REQUIRED = 10;
+  ERROR_CODE_APPROVAL_REJECTED = 11;
+  ERROR_CODE_APPROVAL_TIMEOUT = 12;
+  ERROR_CODE_LLM_QUERY_DENIED = 13;
+  ERROR_CODE_SCHEMA_OBJECT_GONE = 14;
+  ERROR_CODE_STREAM_ABANDONED = 15;
+  ERROR_CODE_STREAM_BACKPRESSURE = 16;
+  ERROR_CODE_ADAPTER_BUDGET_EXCEEDED = 17;
+  ERROR_CODE_SAGA_COMPENSATED = 18;
+  ERROR_CODE_QUARANTINED = 19;
+  ERROR_CODE_FEATURE_DISABLED = 20;
+  ERROR_CODE_SOURCE_NOT_FOUND = 21;
+  ERROR_CODE_CONTEXT_CANCELED = 22;
+  ERROR_CODE_INIT_ERROR = 23;
+  ERROR_CODE_SIGNATURE_REJECTED = 24;
+  ERROR_CODE_PARTIAL_RESULT = 25;
+  ERROR_CODE_TEMPLATE_NOT_FOUND = 26;
+  ERROR_CODE_TEMPLATE_PARAM_INVALID = 27;
+  ERROR_CODE_TEMPLATE_APPROVAL_INVALID = 28;
+  ERROR_CODE_SAGA_LIMIT_EXCEEDED = 29;
+  ERROR_CODE_SAGA_COMPENSATION_FAILED = 30;
+  ERROR_CODE_SAGA_STUCK = 31;
+  ERROR_CODE_SAGA_STEP_FAILED = 32;
+  ERROR_CODE_SCHEMA_DRIFT_BLOCKED = 33;
+  ERROR_CODE_SCHEMA_QUARANTINED = 34;
+  ERROR_CODE_CLASSIFIER_DISABLED = 35;
+  ERROR_CODE_CLASSIFIER_TIMEOUT = 36;
+  ERROR_CODE_RESIDENCY_VIOLATION = 37;
+  ERROR_CODE_QUALITY_THRESHOLD_FAILED = 38;
+  ERROR_CODE_CLEANSE_RULE_INVALID = 39;
+  ERROR_CODE_CLEAN_JOB_HALTED = 40;
+  ERROR_CODE_CLEAN_JOB_STUCK = 41;
+  ERROR_CODE_CLEAN_CANARY_FAILED = 42;
+  ERROR_CODE_CLEAN_RECONCILE_FAILED = 43;
+  ERROR_CODE_CLEAN_ROLLBACK_FAILED = 44;
+  ERROR_CODE_INTERNAL_ERROR = 99;
+}
+
+// kind selects which payload field is meaningful.
+message FilterValue {
+  Kind kind = 1;
+  string string_value = 2;
+  int64 int64_value = 3;
+  double double_value = 4;
+  bool bool_value = 5;
+  bytes bytes_value = 6;
+  int64 time_sec = 7;
+  int32 time_nano = 8;
+  reserved 100 to 199;
+
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_NULL = 1;
+    KIND_STRING = 2;
+    KIND_INT64 = 3;
+    KIND_FLOAT64 = 4;
+    KIND_BOOL = 5;
+    KIND_BYTES = 6;
+    KIND_TIME = 7;
+  }
+}
+
+message SortClause {
+  string field = 1;
+  Direction direction = 2;
+  reserved 100 to 199;
+
+  enum Direction {
+    DIRECTION_UNSPECIFIED = 0;
+    DIRECTION_ASC = 1;
+    DIRECTION_DESC = 2;
+  }
+}
+
+// Leaf nodes carry field and values; AND, OR and NOT carry children.
+message FilterNode {
+  FilterOp op = 1;
+  string field = 2;
+  repeated FilterValue values = 3;
+  repeated FilterNode children = 4;
+  reserved 100 to 199;
+}
+
+message FilterDoc {
+  FilterNode root = 1;
+  reserved 100 to 199;
+}
+
+message Query {
+  string source = 1;
+  Operation operation = 2;
+  string target = 3;
+  FilterDoc filter = 4;
+  repeated string projection = 5;
+  repeated SortClause order_by = 6;
+  int64 limit = 7;
+  int64 offset = 8;
+  string cursor = 9;
+  map<string, FilterValue> parameters = 10;
+  int64 deadline_ns = 11;
+  ConsistencyModel consistency = 12;
+  reserved 100 to 199;
+
+  enum Operation {
+    OPERATION_UNSPECIFIED = 0;
+    OPERATION_SELECT = 1;
+    OPERATION_GET = 2;
+    OPERATION_SCAN = 3;
+    OPERATION_COUNT = 4;
+  }
+}
+
+// idempotency_key is mandatory for non-idempotent verbs. derived_from lists the source
+// Result IDs this mutation derives from; it is validated by lineage.BuildLinkRecord.
+message Mutation {
+  string source = 1;
+  Verb verb = 2;
+  string target = 3;
+  map<string, FilterValue> record = 4;
+  string idempotency_key = 5;
+  FilterDoc conditions = 6;
+  int64 expected_version = 7;
+  int64 deadline_ns = 8;
+  repeated string derived_from = 9;
+  reserved 100 to 199;
+
+  enum Verb {
+    VERB_UNSPECIFIED = 0;
+    VERB_INSERT = 1;
+    VERB_UPDATE = 2;
+    VERB_UPSERT = 3;
+    VERB_DELETE = 4;
+  }
+}
+
+// Metadata only: never add row content fields (enforced by convert_result_test.go).
+message Result {
+  string result_id = 1;
+  string adapter_id = 2;
+  string adapter_version = 3;
+  int64 row_count = 4;
+  int64 bytes_read = 5;
+  string content_sha256 = 6;
+  string cursor = 7;
+  bool truncated = 8;
+  bool redacted = 9;
+  repeated string redacted_columns = 10;
+  ConsistencyModel consistency = 11;
+  reserved 100 to 199;
+}
+
+message SchemaColumn {
+  string name = 1;
+  string data_type = 2;
+  bool nullable = 3;
+  reserved 100 to 199;
+}
+
+message SchemaObject {
+  string name = 1;
+  string kind = 2;
+  repeated SchemaColumn columns = 3;
+  reserved 100 to 199;
+}
+
+message Schema {
+  string tenant_id = 1;
+  string source_id = 2;
+  string adapter_id = 3;
+  string adapter_version = 4;
+  int64 schema_version = 5;
+  int64 refreshed_at_sec = 6;
+  int32 refreshed_at_nano = 7;
+  repeated SchemaObject objects = 8;
+  reserved 100 to 199;
+}
+
+// fields carries attribute keys only, never values. Receivers must recompute retryable from code.
+message ErrorEnvelope {
+  ErrorCode code = 1;
+  string message = 2;
+  bool retryable = 3;
+  repeated string fields = 4;
+  // Zero means no hint; non-zero is a lower bound on the next retry.
+  int64 retry_after_ms = 5;
+  // Audit chain event id; empty for denials that produced no event.
+  string audit_id = 6;
+  reserved 100 to 199;
+}
+
+service DataPlane {
+  rpc Profile (ProfileRequest) returns (ProfileResponse);
+  rpc CleansePreview (CleansePreviewRequest) returns (CleansePreviewResponse);
+  rpc CleanJobStatus (CleanJobStatusRequest) returns (CleanJobStatusResponse);
+  rpc FederatedQuery (FederatedQueryRequest) returns (FederatedQueryResponse);
+  rpc Catalog (CatalogRequest) returns (CatalogResponse);
+}
+
+message ProfileRequest {
+  string tenant = 1; string source = 2; string region = 3;
+  string ruleset_name = 4; int64 ruleset_version = 5;
+}
+message MetricResultMsg { string family = 1; string column = 2; double value = 3; bool passed = 4; }
+message ProfileResponse { repeated MetricResultMsg metrics = 1; }
+
+message CleansePreviewRequest { string tenant = 1; string operator_id = 2; string name = 3; int64 version = 4; }
+message ColumnChangeMsg { string column = 1; int64 changed = 2; int64 quarantined = 3; }
+message CleansePreviewResponse {
+  string tenant_id = 1; string source_id = 2; string object = 3;
+  int64 sample_size = 4; repeated ColumnChangeMsg columns = 5; int64 quarantined_rows = 6;
+}
+
+message CleanJobStatusRequest { string tenant = 1; string job_id = 2; }
+message CleanMetricDeltaMsg { string family = 1; string column = 2; double before = 3; double after = 4; }
+message CleanJobStatusResponse {
+  string id = 1; string state = 2; int32 chunks_total = 3; int32 chunks_done = 4;
+  int32 applied = 5; int32 skipped_fresh = 6; int32 unchanged = 7; int32 quarantined = 8;
+  string sealed_root = 9; bool halted = 10; string halt_code = 11;
+  repeated CleanMetricDeltaMsg quality_delta = 12;
+}
+
+// FederatedRecordMsg is a string map, never typed row values.
+message FederatedTargetMsg { string source = 1; string object = 2; FilterDoc predicates = 3; repeated string fields = 4; }
+message FederatedQueryRequest { string tenant = 1; repeated FederatedTargetMsg targets = 2; repeated string links = 3; int32 limit = 4; }
+message FederatedRecordMsg { map<string, string> fields = 1; }
+message FederatedQueryResponse {
+  repeated FederatedRecordMsg records = 1; int32 row_count = 2; repeated string sources = 3;
+  string lineage_id = 4; string content_sha = 5;
+}
+message CatalogRequest { string tenant = 1; }
+message UnifiedSourceMsg { string source = 1; string auth_state = 2; repeated string objects = 3; bool fresh = 4; }
+message CatalogResponse { repeated UnifiedSourceMsg sources = 1; }

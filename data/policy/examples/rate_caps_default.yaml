@@ -1,0 +1,17 @@
+# Apply a sane per-tenant rate limit to every agent unless the agent
+# explicitly overrides. The `defaults:` block merges into every role
+# via Parse so a new agent inherits the caps automatically.
+schema_version: 1
+defaults:
+  rate_limits:
+    reads_per_min: 600
+    writes_per_min: 60
+    bytes_per_min: 1073741824
+agents:
+  application_agent:
+    sources:
+      app_db:
+        operations:
+          - verb: read
+            schema: public
+            tables: "*"

@@ -1,0 +1,14 @@
+[
+  {"code": 1,  "label": "PERMISSION_DENIED",        "typed": null},
+  {"code": 2,  "label": "RATE_LIMITED",             "typed": "RateLimited"},
+  {"code": 6,  "label": "RESULT_TOO_LARGE",         "typed": "ResultTooLarge"},
+  {"code": 19, "label": "QUARANTINED",              "typed": "Quarantined"},
+  {"code": 38, "label": "QUALITY_THRESHOLD_FAILED", "typed": null},
+  {"code": 39, "label": "CLEANSE_RULE_INVALID",     "typed": null},
+  {"code": 40, "label": "CLEAN_JOB_HALTED",         "typed": null},
+  {"code": 41, "label": "CLEAN_JOB_STUCK",          "typed": null},
+  {"code": 42, "label": "CLEAN_CANARY_FAILED",      "typed": null},
+  {"code": 43, "label": "CLEAN_RECONCILE_FAILED",   "typed": null},
+  {"code": 44, "label": "CLEAN_ROLLBACK_FAILED",    "typed": null},
+  {"code": 99, "label": "INTERNAL_ERROR",           "typed": null}
+]

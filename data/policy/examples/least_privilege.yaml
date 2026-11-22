@@ -1,0 +1,19 @@
+# Default deny: agent has explicit allow on one table only; every
+# other source is blocked via the role-level deny list. This is the
+# "deny everything not explicitly allowed" pattern.
+schema_version: 1
+agents:
+  reporter:
+    sources:
+      reports_db:
+        operations:
+          - verb: read
+            schema: reports
+            tables: [daily_revenue]
+    deny:
+      - source: ledger
+        reason: "Reporter agents may not access ledger data"
+      - source: hr_data
+        reason: "Reporter agents may not access HR personnel data"
+      - source: customer_pii
+        reason: "Reporter agents may not access customer PII"

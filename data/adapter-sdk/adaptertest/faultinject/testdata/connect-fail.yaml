@@ -1,0 +1,13 @@
+name: connect-fail
+description: inject SOURCE_UNAVAILABLE at connect for resilience testing
+steps:
+  - seam: connect
+    action: error
+    error_code: SOURCE_UNAVAILABLE
+    message: synthetic_connect_fail
+    times: 2
+  - seam: query-start
+    action: error
+    error_code: PERMISSION_DENIED
+    message: synthetic_query_fail
+    times: 1

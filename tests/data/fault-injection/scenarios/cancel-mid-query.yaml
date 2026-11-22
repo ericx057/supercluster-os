@@ -1,0 +1,10 @@
+name: cancel-mid-query
+description: panic at query-start to drive dispatcher quarantine
+steps:
+  - seam: query-start
+    action: panic
+    message: synthetic_panic
+    times: 1
+  - seam: query-end
+    action: pass
+    times: 1

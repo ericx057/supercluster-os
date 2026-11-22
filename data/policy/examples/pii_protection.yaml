@@ -1,0 +1,13 @@
+# Default PII redaction. Every read of `ledger.accounts` strips
+# pii_ssn and pii_dob from the response so the agent never sees
+# raw social security numbers or dates of birth.
+schema_version: 1
+agents:
+  finance_agent:
+    sources:
+      ledger:
+        operations:
+          - verb: read
+            schema: ledger
+            tables: [accounts]
+            redact_response: [pii_ssn, pii_dob]

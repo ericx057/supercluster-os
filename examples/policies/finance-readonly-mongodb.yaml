@@ -1,0 +1,65 @@
+# Illustrative read-only policy shape; no code in this repo loads this file.
+policy:
+  id: finance-readonly-mongodb-v1
+  description: >
+    Finance MongoDB sources are read-only. Mutation operations are
+    denied at both the policy layer (deny rule below) and the adapter
+    layer (cfg.ReadOnly=true rejects writes inside the txn wrapper). Aggregation pipelines are narrowed to non-
+    destructive stages (no $out, no $merge) so a pipeline cannot
+    produce a side-effect collection on a read-only source.
+    Cross-tenant reads require operator approval before the dispatcher
+    routes the request.
+
+  adapter: mongodb
+
+  source_allowlist:
+    - finance-mongodb-primary
+    - finance-mongodb-replica-us-east
+    - finance-mongodb-replica-eu-west
+
+  # Evaluated in order; first match wins; no match is DENY.
+  verb_rules:
+    - verbs: [select, get, count]
+      decision: allow
+
+    - verbs: [aggregate]
+      decision: allow
+
+    - verbs: [scan]
+      decision: deny
+      reason: "unindexed scans on finance MongoDB sources are denied; use indexed queries"
+
+    - verbs: [insert, update, upsert, delete]
+      decision: deny
+      reason: "finance MongoDB sources are read-only; mutation operations are prohibited"
+
+    - verbs: [subscribe]
+      decision: deny
+      reason: "change streams on finance sources require explicit policy approval"
+
+  # $out, $merge, $function and $accumulator are deliberately excluded.
+  aggregation_whitelist:
+    - match
+    - project
+    - group
+    - sort
+    - limit
+    - skip
+    - unwind
+    - add_fields
+    - count
+
+  cross_tenant_rules:
+    - condition: requesting_tenant != source_tenant
+      decision: require_approval
+      approval_scope: cross_tenant_finance_read
+      reason: >
+        Cross-tenant reads on finance MongoDB data require an operator-
+        approved token.
+
+  timeout_overrides:
+    statement_timeout: 10s
+
+  max_in_flight: 200
+
+  audit_level: full

@@ -1,0 +1,17 @@
+# Access to RESTRICTED-tagged columns requires two-person sign-off
+# on the policy that grants the access. The PII columns
+# below trigger that flow at publish time and the rule also redacts
+# them from the agent-visible response.
+schema_version: 1
+agents:
+  compliance_agent:
+    sources:
+      ledger:
+        operations:
+          - verb: read
+            schema: ledger
+            tables: [accounts]
+            columns:
+              include: [pii_ssn, pii_dob, account_id]
+            redact_response: [pii_ssn, pii_dob]
+            audit_required: yes

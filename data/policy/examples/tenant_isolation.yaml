@@ -1,0 +1,15 @@
+# Tenant isolation enforces that every read returns only rows owned
+# by the calling tenant. The row_filter is silently AND'd into every
+# query so an LLM-generated query cannot exfiltrate cross-tenant data.
+schema_version: 1
+agents:
+  application_agent:
+    description: Default reader; locked to caller's tenant
+    sources:
+      app_db:
+        operations:
+          - verb: read
+            schema: public
+            tables: "*"
+            row_filter: "row['tenant_id'] == caller.tenant_id"
+            filters_required: [tenant_id]
