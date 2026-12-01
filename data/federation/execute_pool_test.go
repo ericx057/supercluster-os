@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/pool"
-	"github.com/ericx057/supercluster-dataplane/data/residency"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/pool"
+	"github.com/ericx057/supercluster-os/data/residency"
 )
 
 func TestExecuteLeg_NilPoolFailsClosed(t *testing.T) {

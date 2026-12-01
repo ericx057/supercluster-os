@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/connector/ingest"
+	"github.com/ericx057/supercluster-os/data/connector/ingest"
 )
 
 func sign(secret []byte, ts, body string) string {

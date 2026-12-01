@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func (a *DynamoDBAdapter) Introspect(ctx context.Context, conn core.Connection) (core.Schema, error) {

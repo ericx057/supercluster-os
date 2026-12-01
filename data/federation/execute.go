@@ -15,13 +15,13 @@ import (
 	"sync"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/admission"
-	"github.com/ericx057/supercluster-dataplane/data/federation/pool"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
-	"github.com/ericx057/supercluster-dataplane/data/residency"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/admission"
+	"github.com/ericx057/supercluster-os/data/federation/pool"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/policy"
+	"github.com/ericx057/supercluster-os/data/residency"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 type LegDeps struct {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func (a *MongoDBAdapter) Aggregate(ctx context.Context, conn core.Connection, agg core.Aggregation) (core.Result, error) {

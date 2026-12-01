@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func execMyMutate(ctx context.Context, conn core.Connection, m core.Mutation, a *MySQLAdapter) (core.Result, error) {

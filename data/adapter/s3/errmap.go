@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Sentinels (errors.Is) match before case-insensitive substrings, which catch SDK

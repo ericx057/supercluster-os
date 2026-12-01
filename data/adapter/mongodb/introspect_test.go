@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 type introspectFixture struct {

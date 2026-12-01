@@ -3,7 +3,7 @@ package residency
 import (
 	"strings"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Build values via NewRegion, which enforces the [a-z0-9-]+ shape.

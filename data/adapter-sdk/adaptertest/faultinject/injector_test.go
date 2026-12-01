@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/adaptertest/faultinject"
-	private "github.com/ericx057/supercluster-dataplane/tests/data/fault-injection"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/adaptertest/faultinject"
+	private "github.com/ericx057/supercluster-os/tests/data/fault-injection"
 )
 
 func TestPublicActionsMatchPrivate(t *testing.T) {

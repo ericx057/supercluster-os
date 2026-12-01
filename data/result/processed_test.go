@@ -3,7 +3,7 @@ package result
 import (
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func TestNewProcessed_CopiesResultMeta(t *testing.T) {

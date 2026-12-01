@@ -3,7 +3,7 @@ package postgres
 import (
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func TestBuildMutationSQL_RejectsEmptyJunctionConditions(t *testing.T) {

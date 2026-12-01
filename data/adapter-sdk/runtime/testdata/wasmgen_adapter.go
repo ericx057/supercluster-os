@@ -4,8 +4,8 @@ import (
 	"encoding/binary"
 	"encoding/json"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/abi"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/abi"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 type adapterResponse struct {

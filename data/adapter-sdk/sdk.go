@@ -1,6 +1,6 @@
 package sdk
 
-import core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+import core "github.com/ericx057/supercluster-os/data/adapter/core"
 
 // True aliases of core types: values pass between sdk and core without conversion.
 type (

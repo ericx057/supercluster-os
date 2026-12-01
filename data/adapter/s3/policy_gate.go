@@ -3,8 +3,8 @@ package s3
 import (
 	"context"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 // gateDirectives carries the mandated output governance recovered on the ALLOW path.

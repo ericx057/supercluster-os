@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/abi"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime/testdata"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/abi"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime/testdata"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 type internalTestSink struct{}

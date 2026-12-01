@@ -5,9 +5,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/connector/ingest"
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/connector/ingest"
+	"github.com/ericx057/supercluster-os/data/lineage"
 )
 
 type captureEmitter struct{ recs []lineage.LinkRecord }

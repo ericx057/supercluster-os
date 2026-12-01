@@ -2890,7 +2890,7 @@ const file_data_proto_rawDesc = "" +
 	"\x0eCleansePreview\x12+.supercluster.data.v1.CleansePreviewRequest\x1a,.supercluster.data.v1.CleansePreviewResponse\x12k\n" +
 	"\x0eCleanJobStatus\x12+.supercluster.data.v1.CleanJobStatusRequest\x1a,.supercluster.data.v1.CleanJobStatusResponse\x12k\n" +
 	"\x0eFederatedQuery\x12+.supercluster.data.v1.FederatedQueryRequest\x1a,.supercluster.data.v1.FederatedQueryResponse\x12V\n" +
-	"\aCatalog\x12$.supercluster.data.v1.CatalogRequest\x1a%.supercluster.data.v1.CatalogResponseBBZ@github.com/ericx057/supercluster-dataplane/data/sdk-wire;sdkwireb\x06proto3"
+	"\aCatalog\x12$.supercluster.data.v1.CatalogRequest\x1a%.supercluster.data.v1.CatalogResponseB;Z9github.com/ericx057/supercluster-os/data/sdk-wire;sdkwireb\x06proto3"
 
 var (
 	file_data_proto_rawDescOnce sync.Once

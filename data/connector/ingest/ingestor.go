@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
+	"github.com/ericx057/supercluster-os/data/lineage"
 )
 
 type LinkEmitter interface {

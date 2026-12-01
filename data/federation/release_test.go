@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 type releasingDeps struct {

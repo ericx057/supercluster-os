@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime"
 )
 
 type ExportedInstancePool = instancePool

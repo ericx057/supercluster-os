@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
-	"github.com/ericx057/supercluster-dataplane/data/registry"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/policy"
+	"github.com/ericx057/supercluster-os/data/registry"
 )
 
 func buildAuditedGate(t *testing.T, yaml string, sink policy.AuditSink) (*policy.Gate, *policy.Service) {

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	audit "github.com/ericx057/supercluster-dataplane/data/audit"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	audit "github.com/ericx057/supercluster-os/data/audit"
 )
 
 const defaultKMSTimeout = 5 * time.Second

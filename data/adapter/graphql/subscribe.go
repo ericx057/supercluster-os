@@ -3,8 +3,8 @@ package graphql
 import (
 	"context"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func (a *GraphqlAdapter) Subscribe(ctx context.Context, conn core.Connection, sub core.Subscription) (core.Watch, error) {

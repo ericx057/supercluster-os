@@ -6,7 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 const wireVersion byte = Version

@@ -3,8 +3,8 @@ package sdkwire_test
 import (
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	sdkwire "github.com/ericx057/supercluster-dataplane/data/sdk-wire"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	sdkwire "github.com/ericx057/supercluster-os/data/sdk-wire"
 )
 
 func TestErrorRoundTripEveryCode(t *testing.T) {

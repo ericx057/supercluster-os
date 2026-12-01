@@ -1,6 +1,6 @@
 package dynamodb
 
-import "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+import "github.com/ericx057/supercluster-os/data/adapter/core"
 
 const dynamoMaxResultBytes int64 = 5 * 1024 * 1024
 

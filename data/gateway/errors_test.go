@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	sdkwire "github.com/ericx057/supercluster-dataplane/data/sdk-wire"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	sdkwire "github.com/ericx057/supercluster-os/data/sdk-wire"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

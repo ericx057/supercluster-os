@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/snowflake"
+	"github.com/ericx057/supercluster-os/data/adapter/snowflake"
 )
 
 func TestConfigValidate_RequiredFields(t *testing.T) {

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"slices"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/parcel"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/parcel"
 )
 
 // checkOpenFloor refuses an Open touching data at or above the floor unless the

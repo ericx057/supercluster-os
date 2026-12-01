@@ -97,7 +97,7 @@ that with a reason. If you are decoding a request, you must not set it.`,
 	}
 }
 
-const policyImportPath = `"github.com/ericx057/supercluster-dataplane/data/policy"`
+const policyImportPath = `"github.com/ericx057/supercluster-os/data/policy"`
 
 func imports(f *ast.File, path string) bool {
 	for _, spec := range f.Imports {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Static by design: recover() exposes the raw value, so it must never embed

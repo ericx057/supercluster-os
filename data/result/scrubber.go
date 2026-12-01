@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // RE2 is linear-time; the deadline guards slower validators.

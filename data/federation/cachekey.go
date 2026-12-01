@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 // roleRefused is the cache-key role for a caller the RoleResolver

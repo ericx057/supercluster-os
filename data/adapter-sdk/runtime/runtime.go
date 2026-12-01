@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sync"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
 	"github.com/tetratelabs/wazero/experimental"

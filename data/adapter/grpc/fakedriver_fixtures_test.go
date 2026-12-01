@@ -9,8 +9,8 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/grpc"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/grpc"
 )
 
 type conformanceObserver struct{}

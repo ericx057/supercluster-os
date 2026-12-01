@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 
-	sdk "github.com/ericx057/supercluster-dataplane/data/adapter-sdk"
+	sdk "github.com/ericx057/supercluster-os/data/adapter-sdk"
 )
 
 var sdkCodeByName = map[string]sdk.ErrorCode{

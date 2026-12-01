@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func TestMapStatus_HappyMapping(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func execQuery(ctx context.Context, conn core.Connection, q core.Query, a *PostgresAdapter) (core.Result, error) {

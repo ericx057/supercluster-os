@@ -3,7 +3,7 @@ package policy
 import (
 	"strings"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // NonConjunctive prefixes an Operation.Filters value whose field sits only under OR or NOT,

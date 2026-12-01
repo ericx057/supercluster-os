@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/adaptertest/faultinject"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/adaptertest/faultinject"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func RunCancellation(t *testing.T, factory func() core.Adapter) {

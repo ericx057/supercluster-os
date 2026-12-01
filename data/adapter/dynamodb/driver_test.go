@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	dyn "github.com/ericx057/supercluster-dataplane/data/adapter/dynamodb"
+	dyn "github.com/ericx057/supercluster-os/data/adapter/dynamodb"
 )
 
 func strPtr(s string) *string { return &s }

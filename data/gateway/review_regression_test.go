@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/gateway/boot"
+	"github.com/ericx057/supercluster-os/data/gateway/boot"
 )
 
 func TestHTTPJWKSProvider_IgnoresEncryptionKeys(t *testing.T) {

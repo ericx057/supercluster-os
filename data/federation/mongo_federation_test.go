@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/mongodb"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/mongodb"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 type mongoDocsDriver struct{ docs []map[string]any }

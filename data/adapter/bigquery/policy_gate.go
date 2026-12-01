@@ -3,9 +3,9 @@ package bigquery
 import (
 	"context"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func buildOp(verb policy.Verb, source, schema, table string, columns []string, filters map[string]string, estBytes int64, estCredits float64) policy.Operation {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func serviceFixture(t *testing.T) (*Service, *FakeSink) {

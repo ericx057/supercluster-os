@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func TestPostgres_Mutate_InsertEmitsBoundSQL(t *testing.T) {

@@ -23,7 +23,7 @@ import (
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"go.etcd.io/etcd/server/v3/embed"
 
-	"github.com/ericx057/supercluster-dataplane/data/audit"
+	"github.com/ericx057/supercluster-os/data/audit"
 )
 
 func startEtcd(t *testing.T) *clientv3.Client {

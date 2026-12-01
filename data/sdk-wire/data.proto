@@ -4,7 +4,7 @@ syntax = "proto3";
 
 package supercluster.data.v1;
 
-option go_package = "github.com/ericx057/supercluster-dataplane/data/sdk-wire;sdkwire";
+option go_package = "github.com/ericx057/supercluster-os/data/sdk-wire;sdkwire";
 
 // Mirrors core.FilterOp integers exactly.
 enum FilterOp {

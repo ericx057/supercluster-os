@@ -1,6 +1,6 @@
 package postgres
 
-import "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+import "github.com/ericx057/supercluster-os/data/adapter/core"
 
 func Capabilities() core.Capabilities {
 	return core.Capabilities{

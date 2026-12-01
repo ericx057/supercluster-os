@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/abi"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/abi"
 )
 
 func TestMethodIDsStable(t *testing.T) {

@@ -17,8 +17,8 @@ import (
 
 	gosnowflake "github.com/snowflakedb/gosnowflake/v2"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 const fetchChunkRows = 1000

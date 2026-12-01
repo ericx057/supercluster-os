@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/cache"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/parcel"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/cache"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/parcel"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func TestIssue_ReturnsWireNoRows_ThenOpenReturnsRows(t *testing.T) {

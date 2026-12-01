@@ -9,16 +9,16 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/audit"
-	"github.com/ericx057/supercluster-dataplane/data/federation/admission"
-	"github.com/ericx057/supercluster-dataplane/data/federation/cache"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
-	"github.com/ericx057/supercluster-dataplane/data/registry"
-	"github.com/ericx057/supercluster-dataplane/data/residency"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/audit"
+	"github.com/ericx057/supercluster-os/data/federation/admission"
+	"github.com/ericx057/supercluster-os/data/federation/cache"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/policy"
+	"github.com/ericx057/supercluster-os/data/registry"
+	"github.com/ericx057/supercluster-os/data/residency"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 const aggYAML = `

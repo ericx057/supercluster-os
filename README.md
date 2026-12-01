@@ -35,7 +35,7 @@ Integration tests that need real databases are behind the `integration` build ta
 Releases are tagged with [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 Pin a tag to evaluate a reproducible version:
 
-    go get github.com/ericx057/supercluster-dataplane@v0.1.0
+    go get github.com/ericx057/supercluster-os@v0.1.0
 
 See [CHANGELOG.md](CHANGELOG.md) for what each release contains.
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Fails closed: on a token-source error the request is aborted, never sent unauthenticated.

@@ -5,8 +5,8 @@ import (
 
 	"google.golang.org/protobuf/types/dynamicpb"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func (a *GrpcAdapter) Query(ctx context.Context, conn core.Connection, q core.Query) (core.Result, error) {

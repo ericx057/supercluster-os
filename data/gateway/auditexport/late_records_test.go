@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/audit"
+	"github.com/ericx057/supercluster-os/data/audit"
 )
 
 func TestLateAuditRecordIsExportedAfterRestart(t *testing.T) {

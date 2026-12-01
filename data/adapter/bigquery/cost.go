@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // BigQuery dry-runs have no job ID; this label marks a record as estimated rather than executed.

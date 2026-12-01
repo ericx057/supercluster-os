@@ -7,7 +7,7 @@ import (
 
 	clientv3 "go.etcd.io/etcd/client/v3"
 
-	"github.com/ericx057/supercluster-dataplane/data/audit"
+	"github.com/ericx057/supercluster-os/data/audit"
 )
 
 func TestEscapedRecordDoesNotPoisonEarlierBatch(t *testing.T) {

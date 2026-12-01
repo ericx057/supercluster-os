@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/audit"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
-	"github.com/ericx057/supercluster-dataplane/data/parcel"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/audit"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/lineage"
+	"github.com/ericx057/supercluster-os/data/parcel"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func newParcelFixtureWithProvenance(t *testing.T, yaml string, pv Provenance) parcelFixture {

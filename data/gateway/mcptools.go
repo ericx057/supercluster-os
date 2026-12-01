@@ -15,7 +15,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Must stay below the 60s server WriteTimeout and the load balancer idle timeout.

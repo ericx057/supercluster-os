@@ -1,8 +1,8 @@
 package gateway
 
 import (
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 // An operator token (empty AgentID) becomes the All-scope operator. An agent token bound

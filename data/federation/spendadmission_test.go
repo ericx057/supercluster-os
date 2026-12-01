@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/admission"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/admission"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func spendRPMFixture(t *testing.T, serviceRPM int) parcelFixture {

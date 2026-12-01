@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 func kv(pairs ...string) result.Row {

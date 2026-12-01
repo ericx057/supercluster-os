@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/federation/cache"
+	"github.com/ericx057/supercluster-os/data/federation/cache"
 )
 
 func TestFlightResultSizeGrowsWithRowsAndGroups(t *testing.T) {

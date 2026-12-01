@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func testLimits() Limits {

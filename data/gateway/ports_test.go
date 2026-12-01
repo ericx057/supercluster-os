@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	gateway "github.com/ericx057/supercluster-dataplane/data/gateway"
+	gateway "github.com/ericx057/supercluster-os/data/gateway"
 )
 
 var safeKeys = map[string]map[string]bool{

@@ -3,7 +3,7 @@ package snowflake
 import (
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
 )
 
 func TestAuthStrategy_String(t *testing.T) {

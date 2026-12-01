@@ -3,8 +3,8 @@ package dynamodb
 import (
 	"context"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 // Row filters run over decoded items: pushing them into the key condition

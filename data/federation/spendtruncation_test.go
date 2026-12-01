@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/registry"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/registry"
 )
 
 func spendCeilingBounds(maxRowsPerLeg int) Bounds {

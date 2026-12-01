@@ -9,8 +9,8 @@ import (
 
 	"google.golang.org/protobuf/encoding/protojson"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	sdkwire "github.com/ericx057/supercluster-dataplane/data/sdk-wire"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	sdkwire "github.com/ericx057/supercluster-os/data/sdk-wire"
 )
 
 type HTTPOption func(*httpConfig)

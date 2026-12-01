@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime/testdata"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/wasm"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/audit"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime/testdata"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/wasm"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/audit"
 )
 
 type recordingWriter struct {

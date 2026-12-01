@@ -1,6 +1,6 @@
 package quality
 
-import "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+import "github.com/ericx057/supercluster-os/data/adapter/core"
 
 func distribution(agg ColumnAgg, redaction core.RedactionRule) MetricResult {
 	var rate float64

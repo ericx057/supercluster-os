@@ -4,9 +4,9 @@ import (
 	"context"
 	"crypto/ed25519"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/signature"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/wasm"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/signature"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/wasm"
 )
 
 type SignedReference struct {

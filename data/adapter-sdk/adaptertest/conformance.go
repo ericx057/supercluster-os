@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // WASMAdapterID is the ID prefix that marks an adapter as WASM-hosted when it

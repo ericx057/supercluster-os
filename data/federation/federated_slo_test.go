@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/audit"
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
-	"github.com/ericx057/supercluster-dataplane/data/residency"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/audit"
+	"github.com/ericx057/supercluster-os/data/lineage"
+	"github.com/ericx057/supercluster-os/data/residency"
 )
 
 type nopLineage struct{}

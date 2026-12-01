@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	sdkwire "github.com/ericx057/supercluster-dataplane/data/sdk-wire"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	sdkwire "github.com/ericx057/supercluster-os/data/sdk-wire"
 )
 
 func TestQueryRoundTrip(t *testing.T) {

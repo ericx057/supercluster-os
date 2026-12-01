@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	s3pkg "github.com/ericx057/supercluster-dataplane/data/adapter/s3"
+	s3pkg "github.com/ericx057/supercluster-os/data/adapter/s3"
 )
 
 var _ s3pkg.Driver = (*FakeDriver)(nil)

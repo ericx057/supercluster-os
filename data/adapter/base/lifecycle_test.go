@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func newTestAdapter(t *testing.T, opts ...base.Option) (*base.BaseAdapter, *stubObserver, *stubSandbox) {

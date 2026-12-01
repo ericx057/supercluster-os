@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	s3pkg "github.com/ericx057/supercluster-dataplane/data/adapter/s3"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	s3pkg "github.com/ericx057/supercluster-os/data/adapter/s3"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 const s3AllowYAML = `

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 // GovernRows applies the row filter and column drops in-process for backends that cannot push them down.

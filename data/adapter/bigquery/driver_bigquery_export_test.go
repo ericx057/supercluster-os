@@ -10,8 +10,8 @@ import (
 	bq "cloud.google.com/go/bigquery"
 	"google.golang.org/api/option"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func SDKClientOptionsForTest(cfg Config) ([]option.ClientOption, error) {

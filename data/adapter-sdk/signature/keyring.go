@@ -7,7 +7,7 @@ import (
 	"sort"
 	"sync"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // KeyID must match keyIDPattern so IDs are safe to print in logs and UIs.

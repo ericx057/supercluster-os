@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/signature"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/signature"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func genKey(t *testing.T) (ed25519.PublicKey, ed25519.PrivateKey) {

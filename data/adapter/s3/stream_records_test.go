@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	s3pkg "github.com/ericx057/supercluster-dataplane/data/adapter/s3"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	s3pkg "github.com/ericx057/supercluster-os/data/adapter/s3"
 )
 
 func connectRecords(t *testing.T, key string, obj FakeObject, extra map[string]string) (*s3pkg.S3Adapter, core.Connection) {

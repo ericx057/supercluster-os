@@ -1,6 +1,6 @@
 package sdkwire
 
-import "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+import "github.com/ericx057/supercluster-os/data/adapter/core"
 
 func queryOperationToWire(o core.Operation) Query_Operation {
 	switch o {

@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/audit"
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/audit"
+	"github.com/ericx057/supercluster-os/data/lineage"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 type cancelAwareLineageSink struct{}

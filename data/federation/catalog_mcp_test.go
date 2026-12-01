@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/federation/admission"
-	"github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/federation/admission"
+	"github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 const catalogChannelYAML = `

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func agentScopedGrantYAML(expires time.Time) string {

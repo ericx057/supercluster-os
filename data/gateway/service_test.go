@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	gateway "github.com/ericx057/supercluster-dataplane/data/gateway"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	gateway "github.com/ericx057/supercluster-os/data/gateway"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 type fakeProf struct {

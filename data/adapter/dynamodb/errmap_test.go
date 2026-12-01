@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	dyn "github.com/ericx057/supercluster-dataplane/data/adapter/dynamodb"
+	dyn "github.com/ericx057/supercluster-os/data/adapter/dynamodb"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func translate(err error) *core.Error {

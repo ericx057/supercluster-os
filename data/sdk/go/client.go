@@ -7,8 +7,8 @@ import (
 	"errors"
 	"fmt"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	sdkwire "github.com/ericx057/supercluster-dataplane/data/sdk-wire"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	sdkwire "github.com/ericx057/supercluster-os/data/sdk-wire"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"

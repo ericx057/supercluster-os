@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/graphql"
-	"github.com/ericx057/supercluster-dataplane/data/conformance"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/graphql"
+	"github.com/ericx057/supercluster-os/data/conformance"
 )
 
 type conformanceObserver struct{}

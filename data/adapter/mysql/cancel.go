@@ -3,7 +3,7 @@ package mysql
 import (
 	"context"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
 )
 
 func NewMyKillFunc(poolGet func() Pool, lookup func(checkoutID string) (uint64, bool)) base.KillFunc {

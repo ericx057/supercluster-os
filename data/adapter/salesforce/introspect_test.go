@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 const acctDescribe = `{"name":"Account","fields":[{"name":"Id","type":"id","nillable":false},{"name":"Name","type":"string","nillable":true}]}`

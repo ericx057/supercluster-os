@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // cleanupCancelTimeout bounds the best-effort Canceller call so a blocking implementation cannot stall the caller.

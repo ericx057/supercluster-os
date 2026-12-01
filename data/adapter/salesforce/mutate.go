@@ -3,7 +3,7 @@ package salesforce
 import (
 	"context"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func (a *SalesforceAdapter) Mutate(ctx context.Context, conn core.Connection, m core.Mutation) (core.Result, error) {

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	adaptercore "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	gateway "github.com/ericx057/supercluster-dataplane/data/gateway"
-	sdkwire "github.com/ericx057/supercluster-dataplane/data/sdk-wire"
+	adaptercore "github.com/ericx057/supercluster-os/data/adapter/core"
+	gateway "github.com/ericx057/supercluster-os/data/gateway"
+	sdkwire "github.com/ericx057/supercluster-os/data/sdk-wire"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"

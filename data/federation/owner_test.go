@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	audit "github.com/ericx057/supercluster-dataplane/data/audit"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
+	audit "github.com/ericx057/supercluster-os/data/audit"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/lineage"
 )
 
 func TestFederationEnvelopesCarryOwner(t *testing.T) {

@@ -1,8 +1,8 @@
 package federation
 
 import (
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/parcel"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/parcel"
 )
 
 // parcelLinksFrom stores the resolved sides; Name is for error messages only and

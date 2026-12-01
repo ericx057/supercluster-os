@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/audit"
-	"github.com/ericx057/supercluster-dataplane/data/connector/ingest"
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/audit"
+	"github.com/ericx057/supercluster-os/data/connector/ingest"
+	"github.com/ericx057/supercluster-os/data/lineage"
+	"github.com/ericx057/supercluster-os/data/policy"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 type auditSink interface {

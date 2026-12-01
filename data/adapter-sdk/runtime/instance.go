@@ -8,12 +8,12 @@ import (
 	"sync"
 	"sync/atomic"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 	"github.com/tetratelabs/wazero"
 	"github.com/tetratelabs/wazero/api"
 	"github.com/tetratelabs/wazero/experimental"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/abi"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/abi"
 )
 
 type invokeContextKey struct{}

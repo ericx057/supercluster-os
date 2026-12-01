@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func TestPoolReplicaSum_InFlightBounded(t *testing.T) {

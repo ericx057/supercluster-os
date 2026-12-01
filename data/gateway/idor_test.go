@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"testing"
 
-	gateway "github.com/ericx057/supercluster-dataplane/data/gateway"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	sdkwire "github.com/ericx057/supercluster-dataplane/data/sdk-wire"
+	gateway "github.com/ericx057/supercluster-os/data/gateway"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
+	sdkwire "github.com/ericx057/supercluster-os/data/sdk-wire"
 )
 
 type idorCaptureProfiler struct {

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	adaptercore "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	gateway "github.com/ericx057/supercluster-dataplane/data/gateway"
+	adaptercore "github.com/ericx057/supercluster-os/data/adapter/core"
+	gateway "github.com/ericx057/supercluster-os/data/gateway"
 )
 
 type httpAllowChecker struct{}

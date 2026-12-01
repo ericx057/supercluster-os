@@ -3,7 +3,7 @@ package federation
 import (
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func TestFederatedQuery_TypedNoStringLanguage(t *testing.T) {

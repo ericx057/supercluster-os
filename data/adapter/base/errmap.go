@@ -3,7 +3,7 @@ package base
 import (
 	"errors"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 type Translator func(err error) (core.ErrorCode, bool)

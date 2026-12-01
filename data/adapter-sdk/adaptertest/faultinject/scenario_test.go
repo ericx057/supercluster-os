@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/adaptertest/faultinject"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/adaptertest/faultinject"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func TestScenarioLoadFromYAML(t *testing.T) {

@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/parcel"
+	"github.com/ericx057/supercluster-os/data/parcel"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/registry"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/registry"
 )
 
 func annotatedParcelCatalog(t *testing.T, tier core.Sensitivity) *catalog.UnifiedCatalog {

@@ -10,7 +10,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 const aggregateDescription = "Compute governed group totals over one table without returning rows. Every call is policy-checked and may be refused or need operator approval. " +

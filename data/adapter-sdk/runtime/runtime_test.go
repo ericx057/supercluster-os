@@ -7,9 +7,9 @@ import (
 	"sync"
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime/testdata"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime/testdata"
 )
 
 func TestRuntimeLoadValid(t *testing.T) {

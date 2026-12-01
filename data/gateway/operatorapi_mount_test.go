@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/gateway"
+	"github.com/ericx057/supercluster-os/data/gateway"
 )
 
 const operatorPrefix = "/api/v1/operator/"

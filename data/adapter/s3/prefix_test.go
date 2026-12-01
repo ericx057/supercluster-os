@@ -8,8 +8,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	s3pkg "github.com/ericx057/supercluster-dataplane/data/adapter/s3"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	s3pkg "github.com/ericx057/supercluster-os/data/adapter/s3"
 )
 
 var tokenRe = regexp.MustCompile(`^s3_target_[a-z0-9_]+$`)

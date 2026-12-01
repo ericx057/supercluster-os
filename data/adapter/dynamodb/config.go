@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // The zero value is not a valid mode, so a missing default fails instead of granting ambient IAM.

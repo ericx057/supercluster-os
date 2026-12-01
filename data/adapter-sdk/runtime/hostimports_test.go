@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 	"github.com/tetratelabs/wazero"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/abi"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime/testdata"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/abi"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime/testdata"
 )
 
 type captureLogSink struct {

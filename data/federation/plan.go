@@ -5,9 +5,9 @@ import (
 	"slices"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 // Leg's Residual predicates are applied in-plane after redaction.

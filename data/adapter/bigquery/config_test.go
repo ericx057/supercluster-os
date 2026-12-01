@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/bigquery"
+	"github.com/ericx057/supercluster-os/data/adapter/bigquery"
 )
 
 func baseValid(t *testing.T) bigquery.Config {

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/audit"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/audit"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func a2aServiceBounds(floor, unannotated core.Sensitivity, serviceID string, sources ...string) Bounds {

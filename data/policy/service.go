@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/deployenv"
+	"github.com/ericx057/supercluster-os/data/deployenv"
 )
 
 var (

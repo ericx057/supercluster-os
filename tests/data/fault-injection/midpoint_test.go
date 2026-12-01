@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func TestMidpoint_NoHarness_IsNoOp(t *testing.T) {

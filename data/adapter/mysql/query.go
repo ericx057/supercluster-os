@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func execMyQuery(ctx context.Context, conn core.Connection, q core.Query, a *MySQLAdapter) (core.Result, error) {

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 type staticRoles map[string]string

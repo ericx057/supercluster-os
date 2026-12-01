@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/admission"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/admission"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func admittedFixture(t *testing.T, l admission.Limits, now *time.Time) (*Federator, *countingBackend, *countingAudit, *admission.Controller) {

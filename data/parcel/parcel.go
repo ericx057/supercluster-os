@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 const Version = 2

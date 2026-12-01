@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 type instancePool struct {

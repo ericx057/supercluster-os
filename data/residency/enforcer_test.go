@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func fixedClock(t time.Time) func() time.Time { return func() time.Time { return t } }

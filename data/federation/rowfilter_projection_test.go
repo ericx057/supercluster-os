@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 type projectingAdapter struct {

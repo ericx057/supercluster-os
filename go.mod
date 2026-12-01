@@ -1,4 +1,4 @@
-module github.com/ericx057/supercluster-dataplane
+module github.com/ericx057/supercluster-os
 
 go 1.26.11
 

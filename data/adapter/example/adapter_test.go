@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/adaptertest"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/signature"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/wasm"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/example"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/adaptertest"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/signature"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/wasm"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/example"
 )
 
 type testSink struct{}

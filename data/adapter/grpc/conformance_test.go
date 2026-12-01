@@ -7,9 +7,9 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/descriptorpb"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/grpc"
-	"github.com/ericx057/supercluster-dataplane/data/conformance"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/grpc"
+	"github.com/ericx057/supercluster-os/data/conformance"
 )
 
 func conformanceDescriptorSetB64(t *testing.T) string {

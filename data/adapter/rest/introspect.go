@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Introspect fetches OpenAPI through the same AllowList and HttpDriver as requests.

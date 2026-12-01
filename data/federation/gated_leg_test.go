@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/rest"
-	"github.com/ericx057/supercluster-dataplane/data/residency"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/rest"
+	"github.com/ericx057/supercluster-os/data/residency"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 type bodyDriver struct{ body string }

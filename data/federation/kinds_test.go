@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	"github.com/ericx057/supercluster-os/data/result"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 

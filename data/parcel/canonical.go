@@ -9,7 +9,7 @@ import (
 	"sort"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Accesses encode as a sorted, deduplicated set so grant order never changes the sealed bytes.

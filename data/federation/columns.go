@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 // resolveColumns refuses requested columns the caller cannot see (hidden or nonexistent alike)

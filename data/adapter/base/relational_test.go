@@ -3,7 +3,7 @@ package base_test
 import (
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
 )
 
 func newRelationalForTest(t *testing.T, drv base.RelationalDriver, opts ...base.RelationalOption) *base.RelationalAdapter {

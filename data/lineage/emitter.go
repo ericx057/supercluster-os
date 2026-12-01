@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/audit"
+	"github.com/ericx057/supercluster-os/data/audit"
 )
 
 const TopicLineageLink = audit.TopicLineageLink

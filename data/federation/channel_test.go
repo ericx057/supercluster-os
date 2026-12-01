@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/audit"
-	"github.com/ericx057/supercluster-dataplane/data/identity/agent"
-	"github.com/ericx057/supercluster-dataplane/data/lineage"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/audit"
+	"github.com/ericx057/supercluster-os/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/lineage"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func TestLegCaller_CopiesChannel(t *testing.T) {

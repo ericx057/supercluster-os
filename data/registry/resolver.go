@@ -3,8 +3,8 @@ package registry
 import (
 	"context"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/dispatcher"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/dispatcher"
 )
 
 type catalogProvider interface {

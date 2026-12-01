@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
 )
 
 type stubObserver struct {

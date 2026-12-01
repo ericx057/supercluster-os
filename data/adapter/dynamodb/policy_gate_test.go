@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	dyn "github.com/ericx057/supercluster-dataplane/data/adapter/dynamodb"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	dyn "github.com/ericx057/supercluster-os/data/adapter/dynamodb"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 const dynPolicyDenyYAML = `

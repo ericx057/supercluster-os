@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Flood guard for untrusted peers; mirrors lineage.MaxDerivedFromPerLink without the import cycle.

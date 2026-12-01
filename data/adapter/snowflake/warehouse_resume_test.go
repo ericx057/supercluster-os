@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
 )
 
 type recordingObserver struct {

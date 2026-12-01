@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/abi"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/runtime"
-	"github.com/ericx057/supercluster-dataplane/data/adapter-sdk/signature"
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/abi"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/runtime"
+	"github.com/ericx057/supercluster-os/data/adapter-sdk/signature"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 var _ core.Adapter = (*WasmAdapter)(nil)

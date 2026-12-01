@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	s3pkg "github.com/ericx057/supercluster-dataplane/data/adapter/s3"
+	s3pkg "github.com/ericx057/supercluster-os/data/adapter/s3"
 )
 
 func mustOpen(t *testing.T, d s3pkg.Driver, cfg s3pkg.S3Config) s3pkg.Client {

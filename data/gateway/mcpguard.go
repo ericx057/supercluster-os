@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

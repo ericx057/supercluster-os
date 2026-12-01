@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // Verb strings outside the constants are rejected at parse time.

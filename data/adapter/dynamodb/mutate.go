@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 func (a *DynamoDBAdapter) Mutate(ctx context.Context, conn core.Connection, m core.Mutation) (core.Result, error) {

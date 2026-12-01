@@ -5,7 +5,7 @@ canonical error codes. The wire schema is `data/sdk-wire/data.proto`.
 
 | Language   | Path              | Package                                                  | Transport  |
 | ---------- | ----------------- | -------------------------------------------------------- | ---------- |
-| Go         | `data/sdk/go`     | `github.com/ericx057/supercluster-dataplane/data/sdk/go` | gRPC, mTLS |
+| Go         | `data/sdk/go`     | `github.com/ericx057/supercluster-os/data/sdk/go` | gRPC, mTLS |
 | TypeScript | `data/sdk/ts`     | `@supercluster/data-sdk`                                 | HTTP/JSON  |
 | Python     | `data/sdk/python` | `supercluster_data_sdk`                                  | HTTP/JSON  |
 

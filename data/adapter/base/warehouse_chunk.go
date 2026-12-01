@@ -7,7 +7,7 @@ import (
 	"io"
 	"sync"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 var ErrClosed = errors.New("chunk result closed")

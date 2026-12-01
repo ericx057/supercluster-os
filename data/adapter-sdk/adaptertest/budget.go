@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 // RunBudget runs on WASM-hosted adapters only: exceeding a budget must return

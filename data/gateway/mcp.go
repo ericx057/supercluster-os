@@ -5,7 +5,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/ericx057/supercluster-dataplane/data/policy"
+	"github.com/ericx057/supercluster-os/data/policy"
 )
 
 // NewMCPHandler serves POST /mcp: Origin refusal, agent auth, guard, then the SDK.

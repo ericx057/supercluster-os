@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 // Limits are the fail-safe defaults; every field must be > 0, so there is no way

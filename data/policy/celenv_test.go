@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/cel-go/cel"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func mustEval(t *testing.T, env *CELEnvironment, expr string, ec ExpressionContext, want bool) {

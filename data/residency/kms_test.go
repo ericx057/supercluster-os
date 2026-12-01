@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	audit "github.com/ericx057/supercluster-dataplane/data/audit"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	audit "github.com/ericx057/supercluster-os/data/audit"
 )
 
 func kmsFixture(t *testing.T, tenant string, region Region, keyID string) (*KMSMasterKey, *KeyRing, *StaticKMSProvider) {

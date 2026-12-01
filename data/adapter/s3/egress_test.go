@@ -6,9 +6,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	s3pkg "github.com/ericx057/supercluster-dataplane/data/adapter/s3"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	s3pkg "github.com/ericx057/supercluster-os/data/adapter/s3"
 )
 
 func TestAllEgressOps_StableOrder(t *testing.T) {

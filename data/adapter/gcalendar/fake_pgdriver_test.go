@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/postgres"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/postgres"
 )
 
 type fakePgDriver struct{}

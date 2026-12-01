@@ -3,7 +3,7 @@ package federation
 import (
 	"maps"
 
-	"github.com/ericx057/supercluster-dataplane/data/result"
+	"github.com/ericx057/supercluster-os/data/result"
 )
 
 func cloneOriginKinds(in map[RecordOrigin]map[string]result.ColumnKind) map[RecordOrigin]map[string]result.ColumnKind {

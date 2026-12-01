@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func equalFilterValue(t *testing.T, label string, a, b core.FilterValue) {

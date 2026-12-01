@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func keyFixture(t *testing.T) (*Federator, agent.Principal, FederatedQuery) {

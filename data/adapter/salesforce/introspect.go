@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/base"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 func (a *SalesforceAdapter) Introspect(ctx context.Context, conn core.Connection) (core.Schema, error) {

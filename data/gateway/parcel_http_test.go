@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	adaptercore "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	gateway "github.com/ericx057/supercluster-dataplane/data/gateway"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	adaptercore "github.com/ericx057/supercluster-os/data/adapter/core"
+	gateway "github.com/ericx057/supercluster-os/data/gateway"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func parcelCore(t *testing.T, fed gateway.Federator) *gateway.Core {

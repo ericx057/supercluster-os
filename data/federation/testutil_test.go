@@ -3,8 +3,8 @@ package federation
 import (
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/federation/pool"
-	agent "github.com/ericx057/supercluster-dataplane/data/identity/agent"
+	"github.com/ericx057/supercluster-os/data/federation/pool"
+	agent "github.com/ericx057/supercluster-os/data/identity/agent"
 )
 
 func operatorPrincipal(tenant string) agent.Principal {

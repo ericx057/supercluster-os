@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/conformance"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/conformance"
 )
 
 func TestStubIdentityVerifierAcceptsNonEmpty(t *testing.T) {

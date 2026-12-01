@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	core "github.com/ericx057/supercluster-dataplane/data/adapter/core"
-	"github.com/ericx057/supercluster-dataplane/data/federation/catalog"
-	"github.com/ericx057/supercluster-dataplane/data/registry"
-	"github.com/ericx057/supercluster-dataplane/data/residency"
+	core "github.com/ericx057/supercluster-os/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/federation/catalog"
+	"github.com/ericx057/supercluster-os/data/registry"
+	"github.com/ericx057/supercluster-os/data/residency"
 )
 
 type stubAdapter struct {

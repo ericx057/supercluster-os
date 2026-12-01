@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"testing"
 
-	sdk "github.com/ericx057/supercluster-dataplane/data/adapter-sdk"
+	sdk "github.com/ericx057/supercluster-os/data/adapter-sdk"
 )
 
 func TestVersionSemver(t *testing.T) {

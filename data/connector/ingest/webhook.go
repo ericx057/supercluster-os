@@ -3,7 +3,7 @@ package ingest
 import (
 	"net/http"
 
-	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-os/data/adapter/core"
 )
 
 var errUnauthorizedWebhook = core.New(core.PERMISSION_DENIED, "ingest_webhook_unauthorized")
