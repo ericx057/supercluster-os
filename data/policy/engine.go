@@ -54,7 +54,7 @@ type PolicyDecisionEvent struct {
 	ApprovalID    string
 	DecidedAt     time.Time
 	EvalLatency   time.Duration
-	// ResolutionPath is "precedent-auto", "human" or "reused" on approval resolutions, else empty.
+	// ResolutionPath records how an approval resolution was settled, such as "human" or "reused"; else empty.
 	ResolutionPath string
 	PrecedentID    string
 	// PrecedentDecidedBy/At name the human decision a replay stands on; the precedent
