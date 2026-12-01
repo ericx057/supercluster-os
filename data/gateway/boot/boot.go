@@ -73,6 +73,9 @@ func ClientTLS(cert, key, ca string) (*tls.Config, error) {
 
 // A ceiling that divides to 0 per replica would deny all traffic.
 func ValidateReplicaCeilings(ceilings map[string]int, replicas int) error {
+	if replicas < 1 {
+		return fmt.Errorf("GATEWAY_REPLICAS must be >= 1, got %d", replicas)
+	}
 	for name, v := range ceilings {
 		if v/replicas < 1 {
 			return fmt.Errorf("%s=%d cannot be divided across GATEWAY_REPLICAS=%d (floor < 1); raise the ceiling or lower the replica count", name, v, replicas)

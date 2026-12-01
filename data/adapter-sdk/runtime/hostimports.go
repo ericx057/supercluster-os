@@ -81,7 +81,15 @@ func NewRedactingLogSink(inner LogSink) LogSink {
 	return newRedactingLogSink(inner)
 }
 
+const (
+	maxHostLogBytes    = 16 << 10
+	maxHostRandomBytes = 4 << 10
+)
+
 func (r *redactingLogSink) Log(level uint32, msg string) {
+	if r == nil || r.inner == nil {
+		return
+	}
 	cleaned := awsKeyPattern.ReplaceAllString(msg, redactedPlaceholder)
 	cleaned = redactSSRFHosts(cleaned)
 	cleaned = redactPrivateURLs(cleaned)
@@ -90,12 +98,12 @@ func (r *redactingLogSink) Log(level uint32, msg string) {
 
 func redactSSRFHosts(msg string) string {
 	for _, pattern := range ssrfHostPatterns {
+		lowerPattern := strings.ToLower(pattern)
 		for {
-			match := strings.Index(msg, pattern)
+			match := strings.Index(strings.ToLower(msg), lowerPattern)
 			if match < 0 {
 				break
 			}
-			// Widen to the whole whitespace-delimited token so host:port or URL wrappers go too.
 			start := match
 			for start > 0 && !isLogSeparator(msg[start-1]) {
 				start--
@@ -170,6 +178,9 @@ func buildHostModule(ctx context.Context, rt wazero.Runtime, logSink LogSink, cl
 				if mem == nil {
 					return
 				}
+				if msgLen > maxHostLogBytes {
+					msgLen = maxHostLogBytes
+				}
 				if outOfGuestMemory(mem, msgPtr, msgLen) {
 					return
 				}
@@ -198,7 +209,7 @@ func buildHostModule(ctx context.Context, rt wazero.Runtime, logSink LogSink, cl
 				bufLen := api.DecodeU32(stack[1])
 
 				mem := mod.Memory()
-				if mem == nil || bufLen == 0 {
+				if mem == nil || bufLen == 0 || bufLen > maxHostRandomBytes {
 					return
 				}
 				// Bounded by guest memory so a guest cannot make the host allocate up to 4 GiB.

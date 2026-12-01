@@ -42,6 +42,8 @@ func PrivateSourceCIDRs(getenv func(string) string) ([]*net.IPNet, error) {
 		min := minPrivateSourceBitsV6
 		if bits == 32 {
 			min = minPrivateSourceBitsV4
+		} else if ip.To4() != nil || n.IP.To4() != nil {
+			min = 96 + minPrivateSourceBitsV4
 		}
 		if !ip.IsPrivate() || !n.IP.IsPrivate() || ones < min {
 			return nil, fmt.Errorf("%s: %q must be a private range of /%d or narrower", PrivateSourceCIDRsEnv, raw, min)

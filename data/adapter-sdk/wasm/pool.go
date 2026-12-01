@@ -68,22 +68,32 @@ func (p *instancePool) Get(ctx context.Context) (*runtime.Instance, error) {
 	}
 }
 
-// Put with healthy=false discards inst and refills the pool asynchronously.
 func (p *instancePool) Put(inst *runtime.Instance, healthy bool) {
-	p.mu.Lock()
-	if p.closed {
-		p.mu.Unlock()
-		_ = inst.Close(context.Background())
-		return
-	}
-	p.mu.Unlock()
-
 	if healthy {
-		p.instances <- inst
-		return
+		p.mu.Lock()
+		if p.closed {
+			p.mu.Unlock()
+			_ = inst.Close(context.Background())
+			return
+		}
+		select {
+		case p.instances <- inst:
+			p.mu.Unlock()
+			return
+		default:
+			p.mu.Unlock()
+			_ = inst.Close(context.Background())
+			return
+		}
 	}
 
+	p.mu.Lock()
+	closed := p.closed
+	p.mu.Unlock()
 	_ = inst.Close(context.Background())
+	if closed {
+		return
+	}
 
 	go func() {
 		ctx := p.lifeCtx
@@ -97,7 +107,6 @@ func (p *instancePool) Put(inst *runtime.Instance, healthy bool) {
 
 		fresh, err := p.code.NewInstance(ctx)
 		if err != nil {
-			// The pool runs one short until a later replacement succeeds.
 			return
 		}
 
@@ -107,12 +116,11 @@ func (p *instancePool) Put(inst *runtime.Instance, healthy bool) {
 			_ = fresh.Close(context.Background())
 			return
 		}
-		p.mu.Unlock()
-
 		select {
 		case p.instances <- fresh:
+			p.mu.Unlock()
 		default:
-			// Pool already full: lost a race with Close or another replacement.
+			p.mu.Unlock()
 			_ = fresh.Close(context.Background())
 		}
 	}()

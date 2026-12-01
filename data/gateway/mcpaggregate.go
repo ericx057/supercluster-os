@@ -115,6 +115,12 @@ func decodeAggregate(raw json.RawMessage) (FederatedQuery, error) {
 	spec := AggregateSpec{GroupBy: args.GroupBy, Metrics: make([]AggMetric, len(args.Metrics))}
 	outputKeys := map[string]bool{}
 	for _, column := range args.GroupBy {
+		if column == "" {
+			return FederatedQuery{}, argError("INVALID_QUERY: group_by column must be non-empty")
+		}
+		if outputKeys[column] {
+			return FederatedQuery{}, quotedArg("duplicate output key %q", column)
+		}
 		outputKeys[column] = true
 	}
 	for i, m := range args.Metrics {

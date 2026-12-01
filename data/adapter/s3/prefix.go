@@ -2,6 +2,7 @@ package s3
 
 import (
 	"context"
+	"net/url"
 	"strings"
 	"unicode/utf8"
 
@@ -71,19 +72,30 @@ func splitTarget(target string) (bucket, key string, err error) {
 }
 
 func containsTraversal(key string) bool {
+	if strings.ContainsRune(key, '\x00') || strings.Contains(strings.ToLower(key), "%25") {
+		return true
+	}
+	if hasRawTraversal(key) {
+		return true
+	}
+	unescaped, err := url.PathUnescape(key)
+	if err != nil {
+		return true
+	}
+	return hasRawTraversal(unescaped)
+}
+
+func hasRawTraversal(key string) bool {
 	if key == ".." {
 		return true
 	}
-	if strings.HasPrefix(key, "../") {
+	if strings.HasPrefix(key, "../") || strings.HasPrefix(key, "..\\") {
 		return true
 	}
-	if strings.HasSuffix(key, "/..") {
+	if strings.HasSuffix(key, "/..") || strings.HasSuffix(key, "\\..") {
 		return true
 	}
-	if strings.Contains(key, "/../") {
-		return true
-	}
-	if strings.Contains(key, "../") {
+	if strings.Contains(key, "/../") || strings.Contains(key, "../") || strings.Contains(key, "\\..\\") {
 		return true
 	}
 	return false

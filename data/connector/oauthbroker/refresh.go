@@ -62,9 +62,12 @@ func refresh(ctx context.Context, doer HTTPDoer, cfg ProviderConfig, refreshTok 
 		return Token{}, core.New(core.PERMISSION_DENIED, "oauth refresh missing access_token")
 	}
 
+	const maxTokenLifetimeSeconds = 365 * 24 * 3600
 	expiresIn := parsed.ExpiresIn
 	if expiresIn <= 0 {
 		expiresIn = defaultTokenLifetimeSeconds
+	} else if expiresIn > maxTokenLifetimeSeconds {
+		expiresIn = maxTokenLifetimeSeconds
 	}
 	// RFC 6749 §6: an omitted refresh_token means the old one stays valid.
 	newRefresh := parsed.RefreshToken

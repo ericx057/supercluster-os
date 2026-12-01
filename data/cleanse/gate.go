@@ -20,14 +20,14 @@ type residencyCheck struct {
 }
 
 func (rc residencyCheck) verify(source string) error {
-	if rc.resolver == nil {
-		return nil
+	if rc.resolver == nil || rc.callerRegion == "" {
+		return core.New(core.RESIDENCY_VIOLATION, "cleanse: residency not configured")
 	}
 	region, ok := rc.resolver.Region(source)
 	if !ok {
 		return core.New(core.RESIDENCY_VIOLATION, "cleanse: source residency unknown")
 	}
-	if rc.callerRegion != "" && region != rc.callerRegion {
+	if region != rc.callerRegion {
 		return core.New(core.RESIDENCY_VIOLATION, "cleanse: cross-region preview denied")
 	}
 	return nil

@@ -201,7 +201,7 @@ func (s *SDKDriver) CancelJob(ctx context.Context, h JobHandle) error {
 
 func (s *SDKDriver) EstimateCredits(ctx context.Context, req SubmitRequest) (CreditsEstimate, error) {
 	stmt := "EXPLAIN USING JSON " + req.SQL
-	row := s.db.QueryRowContext(ctx, stmt)
+	row := s.db.QueryRowContext(ctx, stmt, paramArgs(req.Parameters)...)
 	var plan string
 	if err := row.Scan(&plan); err != nil {
 		return CreditsEstimate{}, err
@@ -350,4 +350,12 @@ func sumCreditsField(v any) float64 {
 
 func rowSizeApprox(row core.Row) int64 {
 	return int64(len(row.Values)) * rowByteApproxPerColumn
+}
+
+func sdkErrorCodes(err error) (int, string, bool) {
+	var se *gosnowflake.SnowflakeError
+	if !errors.As(err, &se) {
+		return 0, "", false
+	}
+	return se.Number, se.SQLState, true
 }

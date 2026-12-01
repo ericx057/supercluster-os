@@ -53,8 +53,11 @@ func (a *SalesforceAdapter) Introspect(ctx context.Context, conn core.Connection
 	raw := body.Bytes
 	if body.Streamed {
 		buf := new(bytes.Buffer)
-		_, _ = io.Copy(buf, body.Stream)
+		_, copyErr := io.Copy(buf, body.Stream)
 		_ = body.Stream.Close()
+		if copyErr != nil {
+			return core.Schema{}, core.Wrap(core.RESULT_TOO_LARGE, copyErr)
+		}
 		raw = buf.Bytes()
 	}
 	obj, perr := parseDescribe(raw)

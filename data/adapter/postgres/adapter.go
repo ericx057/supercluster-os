@@ -247,8 +247,12 @@ func (a *PostgresAdapter) Query(ctx context.Context, conn core.Connection, q cor
 		return core.Result{}, gateErr
 	}
 
-	// Before SQL compilation, so redacted columns never reach the driver.
-	q.Projection = stripColumns(q.Projection, directives.RedactColumns)
+	outerPlaneStrips := policy.PlaneStrips(ctx, a.policyCaller, policy.Operation{Verb: policy.VerbRead, Source: a.policySource, Table: q.Target})
+	projection, projErr := base.StripProjection(q.Projection, directives.RedactColumns, outerPlaneStrips)
+	if projErr != nil {
+		return core.Result{}, projErr
+	}
+	q.Projection = projection
 	q = mergeRowFilter(q, directives.RowFilter)
 
 	if err := a.admission.Acquire(ctx); err != nil {

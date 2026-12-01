@@ -51,6 +51,9 @@ func (s *Signature) UnmarshalJSON(data []byte) error {
 
 // Verify rejects with SIGNATURE_REJECTED and a static message that never contains key or module bytes.
 func Verify(pub ed25519.PublicKey, module []byte, sig Signature) error {
+	if len(pub) != ed25519.PublicKeySize {
+		return core.New(core.SIGNATURE_REJECTED, "malformed public key size")
+	}
 	if len(module) == 0 {
 		return core.New(core.SIGNATURE_REJECTED, "empty module")
 	}

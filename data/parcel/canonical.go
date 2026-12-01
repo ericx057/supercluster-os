@@ -367,7 +367,16 @@ func decodeAccess(blob []byte) (Access, error) {
 	}, nil
 }
 
+const maxFilterDepth = 64
+
 func decodeFilterNode(d *decoder) (core.FilterNode, error) {
+	return decodeFilterNodeDepth(d, 0)
+}
+
+func decodeFilterNodeDepth(d *decoder, depth int) (core.FilterNode, error) {
+	if depth > maxFilterDepth {
+		return core.FilterNode{}, errors.New("parcel: filter depth exceeded")
+	}
 	op, err := d.readInt64()
 	if err != nil {
 		return core.FilterNode{}, err
@@ -396,7 +405,7 @@ func decodeFilterNode(d *decoder) (core.FilterNode, error) {
 	}
 	var children []core.FilterNode
 	for i := int64(0); i < childCount; i++ {
-		c, err := decodeFilterNode(d)
+		c, err := decodeFilterNodeDepth(d, depth+1)
 		if err != nil {
 			return core.FilterNode{}, err
 		}

@@ -23,8 +23,8 @@ func NewApprovalGate(ring *signature.KeyRing) (*ApprovalGate, error) {
 	return &ApprovalGate{ring: ring}, nil
 }
 
-func (g *ApprovalGate) Verify(rs Ruleset, app Approval) error {
-	expected, err := Canonicalise(rs)
+func (g *ApprovalGate) Verify(tenant string, v Version, rs Ruleset, app Approval) error {
+	expected, err := Canonicalise(tenant, v, rs)
 	if err != nil {
 		return err
 	}

@@ -2,6 +2,7 @@ package cleanse
 
 import (
 	"strings"
+	"sync"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
 )
@@ -13,8 +14,8 @@ type ReferenceResolver interface {
 
 type referenceSet map[string]string
 
-// Register must not run concurrently with reads.
 type MemoryReferenceRegistry struct {
+	mu   sync.RWMutex
 	sets map[string]referenceSet
 }
 
@@ -25,12 +26,16 @@ func NewReferenceRegistry() *MemoryReferenceRegistry {
 func normalizeAlias(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
 func (r *MemoryReferenceRegistry) Has(setID string) bool {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
 	_, ok := r.sets[setID]
 	return ok
 }
 
 func (r *MemoryReferenceRegistry) Resolve(setID, value string) (string, bool, error) {
+	r.mu.RLock()
 	set, ok := r.sets[setID]
+	r.mu.RUnlock()
 	if !ok {
 		return "", false, core.New(core.CLEANSE_RULE_INVALID, "cleanse: unknown reference set")
 	}
@@ -46,7 +51,9 @@ func (r *MemoryReferenceRegistry) Register(setID string, aliasToCanonical map[st
 	for alias, canonical := range aliasToCanonical {
 		set[normalizeAlias(alias)] = canonical
 	}
+	r.mu.Lock()
 	r.sets[setID] = set
+	r.mu.Unlock()
 }
 
 func builtinSets() map[string]referenceSet {

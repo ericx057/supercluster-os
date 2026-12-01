@@ -80,7 +80,7 @@ func contextTranslator(err error) (core.ErrorCode, bool) {
 
 func netTranslator(err error) (core.ErrorCode, bool) {
 	var netErr *net.OpError
-	if !errors.As(err, &netErr) {
+	if !errors.As(err, &netErr) || netErr.Err == nil {
 		return 0, false
 	}
 	msg := strings.ToLower(netErr.Err.Error())

@@ -26,10 +26,11 @@ var defaultDefs = []patternDef{
 		expr:    `\b\d{3}-\d{2}-\d{4}\b|\b\d{9}\b`,
 	},
 	{
-		name:      "credit_card",
-		regions:   []string{"us", "eu", "ca", regionGlobal},
-		expr:      `\b(?:\d[ -]?){12,18}\d\b`,
-		validator: luhnValid,
+		name:         "credit_card",
+		regions:      []string{"us", "eu", "ca", regionGlobal},
+		expr:         `\b(?:\d[ -]?){12,18}\d\b`,
+		validator:    luhnValid,
+		retryTrimmed: true,
 	},
 	{
 		name:    "phone_e164",
@@ -108,7 +109,10 @@ func compileDefaults() []Pattern {
 
 func DefaultPatterns() []Pattern {
 	out := make([]Pattern, len(compiledDefaults))
-	copy(out, compiledDefaults)
+	for i, p := range compiledDefaults {
+		p.Regions = append([]string(nil), p.Regions...)
+		out[i] = p
+	}
 	return out
 }
 

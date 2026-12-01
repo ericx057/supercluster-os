@@ -1,6 +1,7 @@
 package quality
 
 import (
+	"math"
 	"time"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
@@ -78,6 +79,12 @@ func (m MetricResult) Validate() error {
 	columnOptional := m.Family == FamilyDuplicates || m.Family == FamilyConsistency
 	if m.Column == "" && !columnOptional {
 		return core.New(core.INVALID_QUERY, "quality: metric result empty column")
+	}
+	if math.IsNaN(m.Value) || math.IsInf(m.Value, 0) {
+		return core.New(core.INVALID_QUERY, "quality: non-finite metric value")
+	}
+	if math.IsNaN(m.Threshold) || math.IsInf(m.Threshold, 0) {
+		return core.New(core.INVALID_QUERY, "quality: non-finite metric threshold")
 	}
 	if rateFamilies[m.Family] && (m.Value < 0 || m.Value > 1) {
 		return core.New(core.INVALID_QUERY, "quality: rate metric out of range")

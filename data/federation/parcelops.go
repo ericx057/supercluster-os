@@ -189,9 +189,12 @@ func (f *Federator) Issue(ctx context.Context, p agent.Principal, q FederatedQue
 		}
 	}()
 
-	// A parcel replays rows; an aggregate's rows must never leave the plane.
 	if q.Aggregate != nil {
 		err = core.New(core.INVALID_QUERY, "parcel_aggregate_unsupported")
+		return "", err
+	}
+	if len(q.ResolvedLinks) > 0 {
+		err = core.New(core.INVALID_QUERY, "federation: resolved_links cannot be supplied by callers")
 		return "", err
 	}
 	if err = parcelPreconditions(ctx, f, "issue"); err != nil {
@@ -503,13 +506,17 @@ func (f *Federator) redeem(ctx context.Context, p agent.Principal, req SpendRequ
 	}
 	var payload, digest string
 	var cause string
-	// attrib is re-pointed at the proposer only after the sealed Redeemer matches.
+	var reservedAuthDigest string
 	attrib := p
 	defer func() {
+		defer func() {
+			if reservedAuthDigest != "" && res == nil {
+				f.redemptions.release(reservedAuthDigest)
+			}
+		}()
 		if f == nil {
 			return
 		}
-		// The sealed sink drops an empty-Tenant envelope, and p.Validate refuses one.
 		if p.Tenant == "" {
 			return
 		}
@@ -518,7 +525,6 @@ func (f *Federator) redeem(ctx context.Context, p agent.Principal, req SpendRequ
 			return
 		}
 		if payload == "" {
-			// Never write a false ALLOW on a panic or early return.
 			err = core.New(core.INTERNAL_ERROR, "parcel_movement_payload_unset")
 			return
 		}
@@ -593,24 +599,21 @@ func (f *Federator) redeem(ctx context.Context, p agent.Principal, req SpendRequ
 		return nil, err
 	}
 
-	// Attribution moves to the proposer read off the SEALED parcel, never
-	// req.Redeemer. Re-pointed fields only narrow; bounding guards keep reading p.
 	if spend && f.isServiceIdentity(p) {
-		attrib.AgentID = pc.Redeemer
-		attrib.ParentWorkflow = pc.Workflow
-		// Plan under the proposer's scope narrowed into the service's, never the
-		// service's alone.
-		narrowed, serr := narrowToProposer(attrib.Scope, req.Scope)
+		narrowed, serr := narrowToProposer(p.Scope, req.Scope)
 		if serr != nil {
 			cause = "proposer_scope_unasserted"
 			err = serr
 			return nil, err
 		}
-		attrib.Scope = narrowed
-		// Ceilings and Class move with the identity they are charged to. Zero means
-		// the operator default.
-		attrib.Budget = agent.Budget{RequestsPerMin: req.BudgetRPM, MaxCostUnits: req.BudgetCost}
-		attrib.Class = agent.Class(req.Class)
+		attrib = agent.Principal{
+			Tenant:         p.Tenant,
+			AgentID:        pc.Redeemer,
+			ParentWorkflow: pc.Workflow,
+			Scope:          narrowed,
+			Budget:         agent.Budget{RequestsPerMin: req.BudgetRPM, MaxCostUnits: req.BudgetCost},
+			Class:          agent.Class(req.Class),
+		}
 	}
 
 	// The open floor is keyed on p, never attrib: the exemption belongs to the
@@ -652,15 +655,7 @@ func (f *Federator) redeem(ctx context.Context, p agent.Principal, req SpendRequ
 			err = rerr
 			return nil, err
 		}
-		// Release the reservation on every path without a result. Registered after the
-		// audit defer so it runs first (LIFO).
-		defer func() {
-			if res == nil {
-				// The same key reserve took. Releasing `digest` would decrement
-				// a counter nothing incremented and leave the real one burned.
-				f.redemptions.release(authDigest)
-			}
-		}()
+		reservedAuthDigest = authDigest
 	}
 	targets, links, limit := targetsFromAccesses(accesses, pc.Links)
 	// A spend may not run under an agent-chosen limit, or truncation becomes a

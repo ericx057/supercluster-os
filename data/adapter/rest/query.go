@@ -154,7 +154,7 @@ func drainAndClose(b io.ReadCloser) {
 	if b == nil {
 		return
 	}
-	_, _ = io.Copy(io.Discard, b)
+	_, _ = io.Copy(io.Discard, io.LimitReader(b, 64<<10))
 	_ = b.Close()
 }
 
@@ -167,6 +167,23 @@ func validateTarget(target string) *core.Error {
 	}
 	if strings.Contains(target, "://") {
 		return core.New(core.INVALID_QUERY, "rest_target_contains_scheme")
+	}
+	if strings.ContainsRune(target, '\x00') || strings.Contains(strings.ToLower(target), "%25") {
+		return core.New(core.INVALID_QUERY, "rest_target_traversal")
+	}
+	for _, seg := range strings.FieldsFunc(target, func(r rune) bool { return r == '/' || r == '\\' }) {
+		if seg == ".." {
+			return core.New(core.INVALID_QUERY, "rest_target_traversal")
+		}
+	}
+	if unescaped, err := url.PathUnescape(target); err != nil {
+		return core.New(core.INVALID_QUERY, "rest_target_malformed")
+	} else {
+		for _, seg := range strings.FieldsFunc(unescaped, func(r rune) bool { return r == '/' || r == '\\' }) {
+			if seg == ".." {
+				return core.New(core.INVALID_QUERY, "rest_target_traversal")
+			}
+		}
 	}
 	return nil
 }

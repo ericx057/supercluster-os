@@ -19,4 +19,7 @@ func TestCheckResidency(t *testing.T) {
 	if checkResidency(pin, ReadRequest{SourceID: "unknown", Region: "us-east-1"}) == nil {
 		t.Error("unknown pin must fail closed")
 	}
+	if checkResidency(pin, ReadRequest{SourceID: "pg"}) == nil {
+		t.Error("empty caller region must fail closed")
+	}
 }

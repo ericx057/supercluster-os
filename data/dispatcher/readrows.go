@@ -33,7 +33,11 @@ func (d *Dispatcher) ReadRows(ctx context.Context, req Request, maxRows int) ([]
 	if err != nil {
 		return nil, core.Result{}, err
 	}
-	defer func() { _ = src.Connection.Close() }()
+	defer func() {
+		if src.Connection != nil {
+			_ = src.Connection.Close()
+		}
+	}()
 
 	start := d.clock()
 	rows, result, streamErr := d.streamRows(ctx, src, req, maxRows)
@@ -70,10 +74,10 @@ func (d *Dispatcher) streamRows(ctx context.Context, src ResolvedSource, req Req
 			return nil, core.Result{}, core.New(core.RESULT_TOO_LARGE, "readrows_exceeds_max")
 		}
 		if cols == nil {
-			cols = reader.Columns()
+			cols = append([]string(nil), reader.Columns()...)
 		}
 		vals := append([]any(nil), reader.Row()...)
-		out = append(out, GovernedRow{Columns: cols, Values: vals})
+		out = append(out, GovernedRow{Columns: append([]string(nil), cols...), Values: vals})
 		hashRow(contentHash, vals)
 	}
 	if err := stream.Err(); err != nil {

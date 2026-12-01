@@ -74,7 +74,17 @@ type recordingConn struct {
 	execArgs    [][]any
 	tx          Tx
 	beginErr    error
+	beginOpts   []TxOptions
 	closeFn     func()
+}
+
+func (c *recordingConn) lastBeginOpts() (TxOptions, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if len(c.beginOpts) == 0 {
+		return TxOptions{}, false
+	}
+	return c.beginOpts[len(c.beginOpts)-1], true
 }
 
 func (c *recordingConn) ConnID() uint64 { return c.id }
@@ -93,7 +103,10 @@ func (c *recordingConn) QueryContext(_ context.Context, _ string, _ ...any) (Row
 
 func (c *recordingConn) PrepareContext(_ context.Context, _ string) error { return nil }
 
-func (c *recordingConn) BeginTx(_ context.Context, _ TxOptions) (Tx, error) {
+func (c *recordingConn) BeginTx(_ context.Context, opts TxOptions) (Tx, error) {
+	c.mu.Lock()
+	c.beginOpts = append(c.beginOpts, opts)
+	c.mu.Unlock()
 	if c.beginErr != nil {
 		return nil, c.beginErr
 	}

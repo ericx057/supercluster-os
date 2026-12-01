@@ -240,7 +240,7 @@ func executeLeg(ctx context.Context, g Governors, p agent.Principal, leg Leg, d 
 			return legRows{}, err
 		}
 		b := g.Policy.ActiveBundle()
-		if b == nil {
+		if b == nil || b.Tenant != caller.TenantID {
 			return legRows{}, core.New(core.INTERNAL_ERROR, "leg_no_policy_bundle")
 		}
 		minGroupSize = policy.MinGroupSize(b.Policy, caller.Role)
@@ -256,7 +256,7 @@ func executeLeg(ctx context.Context, g Governors, p agent.Principal, leg Leg, d 
 	if g.Permits == nil {
 		return legRows{}, core.New(core.INTERNAL_ERROR, "leg_no_pool")
 	}
-	release, err := g.Permits.Acquire(ctx, pool.Key{Tenant: d.Meta.Tenant, Source: leg.Source}, p.Class, p.ParentWorkflow)
+	release, err := g.Permits.Acquire(ctx, pool.Key{Tenant: d.Meta.Tenant, Source: leg.Source}, p.Class, admission.Cohort(p))
 	if err != nil {
 		return legRows{}, err
 	}
@@ -416,7 +416,7 @@ func widenForRowFilter(leg Leg, filter core.FilterDoc) (Leg, []string) {
 	}
 	var extra []string
 	for _, f := range filterFields(filter) {
-		if !slices.Contains(leg.Query.Projection, f) && !slices.Contains(extra, f) {
+		if !containsSameColumn(leg.Query.Projection, f) && !containsSameColumn(extra, f) {
 			extra = append(extra, f)
 		}
 	}
@@ -427,15 +427,25 @@ func widenForRowFilter(leg Leg, filter core.FilterDoc) (Leg, []string) {
 	return leg, extra
 }
 
-// mandatedFieldsReadable refuses a policy row filter whose field the drained rows lack or a remaining rule
-// rewrites before the filter stage: the plane must never evaluate it over a missing or altered value.
+func containsSameColumn(cols []string, target string) bool {
+	for _, c := range cols {
+		if result.SameColumn(c, target) {
+			return true
+		}
+	}
+	return false
+}
+
 func mandatedFieldsReadable(filter core.FilterDoc, rows []result.Row, rules []result.RedactionRule) error {
 	if len(rows) == 0 {
 		return nil
 	}
-	for _, f := range filterFields(filter) {
-		if !slices.ContainsFunc(rows[0].Columns, func(c result.Column) bool { return result.SameColumn(c.Name, f) }) {
-			return core.New(core.FEATURE_DISABLED, "leg_row_filter_column_absent")
+	fields := filterFields(filter)
+	for _, f := range fields {
+		for _, row := range rows {
+			if !slices.ContainsFunc(row.Columns, func(c result.Column) bool { return result.SameColumn(c.Name, f) }) {
+				return core.New(core.FEATURE_DISABLED, "leg_row_filter_column_absent")
+			}
 		}
 		if slices.ContainsFunc(rules, func(r result.RedactionRule) bool {
 			return result.SameColumn(r.Column, f) && r.Action != result.ActionNone
@@ -758,7 +768,7 @@ func precheckAggregateRedactions(ctx context.Context, g Governors, caller policy
 		return nil
 	}
 	b := g.Policy.ActiveBundle()
-	if b == nil {
+	if b == nil || b.Tenant != caller.TenantID {
 		return nil
 	}
 	if deny, _ := policy.MatchRules(b.Policy, caller.Role, d.Op); len(deny) > 0 {

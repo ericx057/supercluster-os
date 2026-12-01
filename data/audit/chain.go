@@ -60,7 +60,7 @@ func NewInMemSink() *InMemSink {
 	return &InMemSink{}
 }
 
-func (s *InMemSink) Append(_ context.Context, env Envelope) error {
+func cloneEnvelope(env Envelope) Envelope {
 	cp := env
 	if env.Payload != nil {
 		cp.Payload = append([]byte(nil), env.Payload...)
@@ -68,9 +68,17 @@ func (s *InMemSink) Append(_ context.Context, env Envelope) error {
 	if env.WrappedDEK != nil {
 		cp.WrappedDEK = append([]byte(nil), env.WrappedDEK...)
 	}
+	if env.Prev != nil {
+		cp.Prev = append([]byte(nil), env.Prev...)
+	}
 	if env.MAC != nil {
 		cp.MAC = append([]byte(nil), env.MAC...)
 	}
+	return cp
+}
+
+func (s *InMemSink) Append(_ context.Context, env Envelope) error {
+	cp := cloneEnvelope(env)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.envs = append(s.envs, cp)
@@ -81,7 +89,9 @@ func (s *InMemSink) All() []Envelope {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	out := make([]Envelope, len(s.envs))
-	copy(out, s.envs)
+	for i, e := range s.envs {
+		out[i] = cloneEnvelope(e)
+	}
 	return out
 }
 
@@ -91,7 +101,7 @@ func (s *InMemSink) ByTenant(t string) []Envelope {
 	out := make([]Envelope, 0, len(s.envs))
 	for _, e := range s.envs {
 		if e.Tenant == t {
-			out = append(out, e)
+			out = append(out, cloneEnvelope(e))
 		}
 	}
 	return out

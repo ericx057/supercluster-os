@@ -64,6 +64,7 @@ func (noopMongoSession) StartTransaction(_ TransactionOptions) error { return ni
 func (noopMongoSession) CommitTransaction(_ context.Context) error   { return nil }
 func (noopMongoSession) AbortTransaction(_ context.Context) error    { return nil }
 func (noopMongoSession) EndSession(_ context.Context)                {}
+func (noopMongoSession) Bind(ctx context.Context) context.Context    { return ctx }
 
 type recordingMongoDatabase struct {
 	name string

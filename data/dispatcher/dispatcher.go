@@ -171,7 +171,10 @@ func (d *Dispatcher) Dispatch(ctx context.Context, req Request) (core.Result, er
 	}
 
 	execute := func() (core.Result, error) {
-		if cached, ok, err := d.idempotency.Lookup(ctx, req.Tenant, req.IdempotencyKey); err == nil && ok {
+		if cached, ok, err := d.idempotency.Lookup(ctx, req.Tenant, req.IdempotencyKey); err != nil {
+			d.emitDenied(ctx, req, core.SOURCE_UNAVAILABLE, "")
+			return core.Result{}, core.Wrap(core.SOURCE_UNAVAILABLE, err)
+		} else if ok {
 			return d.replayCached(ctx, req, cached)
 		}
 		release, replay, err := d.reserveMutation(ctx, req)
@@ -346,6 +349,9 @@ func (d *Dispatcher) invokeWithRetry(ctx context.Context, intentID string, src R
 		budget = 1
 	}
 	for i := 0; i < budget; i++ {
+		if err := ctx.Err(); err != nil {
+			return core.Result{}, core.Wrap(core.CONTEXT_CANCELED, err)
+		}
 		_, _ = d.outbox.IncrementAttempts(ctx, intentID)
 		result, err := d.safeInvoke(ctx, src, req)
 		if err == nil {

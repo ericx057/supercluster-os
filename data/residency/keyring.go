@@ -211,6 +211,9 @@ func (k *KeyRing) ReplicateAll(ctx context.Context, tenant string) error {
 func (k *KeyRing) recordReplica(ctx context.Context, tenant string, b *binding, region Region) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
+	if cur, ok := k.bindings[tenant]; !ok || cur != b {
+		return core.New(core.RESIDENCY_VIOLATION, "residency: tenant key binding changed")
+	}
 	if _, already := b.Replicas[region]; already {
 		return nil
 	}

@@ -3,7 +3,6 @@ package mysql
 import (
 	"context"
 	"errors"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -137,24 +136,6 @@ func baseTxnCfg() MyConfig {
 	}
 }
 
-func txContainsSQL(t *recordingTx, want string) bool {
-	for _, q := range t.recordedQueries() {
-		if strings.Contains(q, want) {
-			return true
-		}
-	}
-	return false
-}
-
-func txHasExactSQL(t *recordingTx, want string) bool {
-	for _, q := range t.recordedQueries() {
-		if q == want {
-			return true
-		}
-	}
-	return false
-}
-
 func TestMySQL_Txn_DefaultRepeatableRead(t *testing.T) {
 	t.Parallel()
 
@@ -173,8 +154,8 @@ func TestMySQL_Txn_DefaultRepeatableRead(t *testing.T) {
 		t.Fatal("Transaction: user fn was not called")
 	}
 
-	if !txContainsSQL(conn.tx, "REPEATABLE READ") {
-		t.Errorf("expected SET TRANSACTION ISOLATION LEVEL REPEATABLE READ; got exec SQLs: %v", conn.tx.recordedQueries())
+	if q := conn.tx.recordedQueries(); len(q) != 0 {
+		t.Errorf("no statements may run after START TRANSACTION; got %v", q)
 	}
 
 	if conn.tx.commitCalls != 1 {
@@ -211,7 +192,7 @@ func TestMySQL_Txn_RollsBackOnError(t *testing.T) {
 	}
 }
 
-func TestMySQL_Txn_ReadOnlyAppliesSetTransaction(t *testing.T) {
+func TestMySQL_Txn_ReadOnlyPassedToBeginTx(t *testing.T) {
 	t.Parallel()
 
 	conn := newTxnRecordingConn()
@@ -224,10 +205,6 @@ func TestMySQL_Txn_ReadOnlyAppliesSetTransaction(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatalf("Transaction: unexpected error: %v", err)
-	}
-
-	if !txHasExactSQL(conn.tx, "SET TRANSACTION READ ONLY") {
-		t.Errorf("expected SET TRANSACTION READ ONLY in tx execs; got: %v", conn.tx.recordedQueries())
 	}
 
 	if !conn.capturedOpts().ReadOnly {
@@ -346,8 +323,8 @@ func TestMySQL_Txn_IsolationOverride_Serializable(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("Transaction: %v", err)
 	}
-	if !txContainsSQL(conn.tx, "SERIALIZABLE") {
-		t.Errorf("expected SET TRANSACTION ISOLATION LEVEL SERIALIZABLE; got %v", conn.tx.recordedQueries())
+	if got := conn.capturedOpts().Isolation; got != IsoSerializable {
+		t.Errorf("BeginTx Isolation = %v, want IsoSerializable", got)
 	}
 }
 

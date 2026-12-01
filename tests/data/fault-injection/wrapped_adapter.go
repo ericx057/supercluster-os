@@ -2,6 +2,7 @@ package faultinjection
 
 import (
 	"context"
+	"sync"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
 )
@@ -159,9 +160,15 @@ func (a *wrappedAdapter) runOp(
 		cancelAction, cancelErr = a.harness.Fire(callCtx, SeamCancellation, cancelInfo)
 	}
 
-	// Caller cancellation mid-call: the watcher fires the seam at most once.
 	done := make(chan struct{})
 	watcherDone := make(chan struct{})
+	var stopOnce sync.Once
+	stopWatcher := func() {
+		stopOnce.Do(func() {
+			close(done)
+			<-watcherDone
+		})
+	}
 	go func() {
 		defer close(watcherDone)
 		if startAction == ActionCancel {
@@ -176,12 +183,14 @@ func (a *wrappedAdapter) runOp(
 		case <-done:
 		}
 	}()
+	defer stopWatcher()
 
 	result, innerErr := invoke(callCtx)
-	close(done)
-	<-watcherDone
+	stopWatcher()
 
-	// A cancellation-seam error takes precedence.
+	if cancelAction == ActionPanic {
+		panic(panicSentinel)
+	}
 	if cancelAction == ActionError && cancelErr != nil {
 		return core.Result{}, cancelErr
 	}

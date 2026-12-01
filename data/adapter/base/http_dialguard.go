@@ -32,6 +32,7 @@ func NewGuardedDialer(al AllowList) *net.Dialer {
 
 func NewGuardedHTTPClient(al AllowList, timeout time.Duration) *http.Client {
 	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.Proxy = nil
 	d := NewGuardedDialer(al)
 	t.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		return d.DialContext(ctx, network, addr)

@@ -61,7 +61,8 @@ func (c *ChunkResult) Next(ctx context.Context) (core.Row, error) {
 		return core.Row{}, io.EOF
 	}
 
-	if len(c.buf) == 0 && !c.done {
+	for len(c.buf) == 0 && !c.done {
+		prevCursor := c.cursor
 		chunk, err := c.fetcher.Fetch(ctx, c.handle, c.cursor)
 		if err != nil {
 			c.err = fmt.Errorf("chunk fetch: %w", err)
@@ -74,6 +75,9 @@ func (c *ChunkResult) Next(ctx context.Context) (core.Row, error) {
 		c.done = chunk.Done
 		if len(chunk.Columns) > 0 {
 			c.columns = chunk.Columns
+		}
+		if len(chunk.Rows) == 0 && (chunk.NextCursor == "" || chunk.NextCursor == prevCursor) {
+			break
 		}
 	}
 

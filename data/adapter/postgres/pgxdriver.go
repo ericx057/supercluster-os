@@ -47,16 +47,20 @@ func NewPgxDriver(ctx context.Context, cfg PgConfig) (Driver, error) {
 
 		if poolCfg.ConnConfig.TLSConfig == nil {
 			poolCfg.ConnConfig.TLSConfig = &tls.Config{
+				MinVersion:         tls.VersionTLS12,
 				InsecureSkipVerify: true, //nolint:gosec // leaf-hash verified below
 			}
 		}
 		baseTLS := poolCfg.ConnConfig.TLSConfig
+		minVer := baseTLS.MinVersion
+		if minVer == 0 {
+			minVer = tls.VersionTLS12
+		}
 		poolCfg.ConnConfig.TLSConfig = &tls.Config{
-			MinVersion:         baseTLS.MinVersion,
+			MinVersion:         minVer,
 			InsecureSkipVerify: baseTLS.InsecureSkipVerify, //nolint:gosec
 			ServerName:         baseTLS.ServerName,
 			RootCAs:            baseTLS.RootCAs,
-			// VerifyConnection, unlike VerifyPeerCertificate, also runs on resumed sessions.
 			VerifyConnection: func(cs tls.ConnectionState) error {
 				if len(cs.PeerCertificates) == 0 {
 					return fmt.Errorf("pgxdriver: no server cert presented for pinning")
@@ -85,11 +89,24 @@ func NewPgxDriver(ctx context.Context, cfg PgConfig) (Driver, error) {
 
 func buildConnString(cfg PgConfig) string {
 	s := fmt.Sprintf("host=%s port=%d user=%s dbname=%s",
-		cfg.Host, cfg.Port, cfg.User, cfg.Database)
+		quoteLibpqValue(cfg.Host), cfg.Port, quoteLibpqValue(cfg.User), quoteLibpqValue(cfg.Database))
 	if cfg.TLSMode != TLSModeUnspecified {
 		s += " sslmode=" + cfg.TLSMode.String()
 	}
 	return s
+}
+
+func quoteLibpqValue(v string) string {
+	var b []byte
+	b = append(b, '\'')
+	for i := 0; i < len(v); i++ {
+		if v[i] == '\'' || v[i] == '\\' {
+			b = append(b, '\\')
+		}
+		b = append(b, v[i])
+	}
+	b = append(b, '\'')
+	return string(b)
 }
 
 func (d *pgxDriver) Acquire(ctx context.Context) (Conn, error) {

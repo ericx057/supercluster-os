@@ -18,7 +18,12 @@ type canonicalRule struct {
 	Params    map[string]string `json:"params"`
 }
 
+const canonicalFormat = "cleanse-approval/v2"
+
 type canonicalRuleset struct {
+	Format      string          `json:"format"`
+	Tenant      string          `json:"tenant"`
+	Version     int64           `json:"version"`
 	Name        string          `json:"name"`
 	Source      string          `json:"source"`
 	Object      string          `json:"object"`
@@ -26,22 +31,32 @@ type canonicalRuleset struct {
 	AvailableTo []string        `json:"available_to"`
 }
 
-// Canonicalise is the signing input: rule and op order are preserved (they chain), AvailableTo is sorted.
-func Canonicalise(rs Ruleset) (CanonicalRulesetBytes, error) {
+// Canonicalise is the signing input, bound to tenant and version so an approval cannot be replayed elsewhere.
+func Canonicalise(tenant string, v Version, rs Ruleset) (CanonicalRulesetBytes, error) {
+	if tenant == "" || v <= 0 {
+		return nil, core.New(core.CLEANSE_RULE_INVALID, "cleanse: canonicalise needs tenant and version")
+	}
 	rules := make([]canonicalRule, len(rs.Rules))
 	for i, r := range rs.Rules {
+		var params map[string]string
+		if len(r.Params) > 0 {
+			params = r.Params
+		}
 		rules[i] = canonicalRule{
 			ID:        r.ID,
 			Column:    r.Column,
 			Type:      r.Type.String(),
 			Ops:       append([]string(nil), r.Ops...),
 			Reference: r.Reference,
-			Params:    r.Params,
+			Params:    params,
 		}
 	}
 	avail := append([]string(nil), rs.AvailableTo...)
 	sort.Strings(avail)
 	mirror := canonicalRuleset{
+		Format:      canonicalFormat,
+		Tenant:      tenant,
+		Version:     v.Int64(),
 		Name:        rs.Name,
 		Source:      rs.Target.Source,
 		Object:      rs.Target.Object,

@@ -113,16 +113,30 @@ func (s *restStream) Next(ctx context.Context) bool {
 	if s.array != nil {
 		return s.nextElement()
 	}
+	s.mu.Lock()
+	if s.closed || s.done || s.err != nil {
+		s.mu.Unlock()
+		return false
+	}
+	s.mu.Unlock()
 	line, err := s.reader.ReadBytes('\n')
 	if len(line) == 0 && err == io.EOF {
+		s.mu.Lock()
+		s.done = true
+		s.mu.Unlock()
 		return false
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.Set(core.JSONRecord(line))
 	if err != nil && err != io.EOF {
 		s.err = err
+		s.done = true
+		return false
 	}
+	if err == io.EOF {
+		s.done = true
+	}
+	s.Set(core.JSONRecord(line))
 	return true
 }
 

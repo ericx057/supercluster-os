@@ -33,12 +33,18 @@ func NewObjectLockChecker(clientFn func() Client, now clock) func(ctx context.Co
 		}
 
 		if out.ObjectLockMode != "" && out.ObjectLockRetainUntil != nil {
-			if now().Before(*out.ObjectLockRetainUntil) {
+			clock := now
+			if clock == nil {
+				clock = time.Now
+			}
+			if clock().Before(*out.ObjectLockRetainUntil) {
 				switch out.ObjectLockMode {
 				case "GOVERNANCE":
 					return core.New(core.PERMISSION_DENIED, "s3_lock_governance_retained")
 				case "COMPLIANCE":
 					return core.New(core.PERMISSION_DENIED, "s3_lock_compliance_retained")
+				default:
+					return core.New(core.PERMISSION_DENIED, "s3_lock_unknown_mode")
 				}
 			}
 		}

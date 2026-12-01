@@ -4,9 +4,13 @@ import (
 	"context"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 func (a *GraphqlAdapter) Subscribe(ctx context.Context, conn core.Connection, sub core.Subscription) (core.Watch, error) {
+	if gateErr := a.runGate(ctx, policy.VerbRead, sub.Target); gateErr != nil {
+		return nil, gateErr
+	}
 	c, ok := conn.(*graphqlConnection)
 	if !ok {
 		return nil, core.New(core.INVALID_QUERY, "graphql_conn_invalid_type")

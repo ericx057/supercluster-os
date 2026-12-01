@@ -200,7 +200,7 @@ func (e *Engine) Evaluate(ctx context.Context, op Operation, caller Caller) (Dec
 	start := e.clock.Now()
 	bundle := e.bundle.Load().(*Bundle)
 	cacheKey := ""
-	if e.cache != nil {
+	if e.cache != nil && !strings.Contains(caller.TenantID, "|") && !strings.Contains(caller.Role, "|") {
 		cacheKey = op.ShapeHash() + "|" + caller.TenantID + "|" + caller.Role + "|" + bundle.Version
 		if hit, ok := e.cache.Get(cacheKey); ok {
 			// Fresh DecidedAt: the record reflects this evaluation, not the cached one.
@@ -237,8 +237,14 @@ func (e *Engine) Evaluate(ctx context.Context, op Operation, caller Caller) (Dec
 func (e *Engine) compute(ctx context.Context, bundle *Bundle, op Operation, caller Caller) (Decision, bool, error) {
 	denyMatches, allowMatches := MatchRules(bundle.Policy, caller.Role, op)
 
-	// Grant rules not applicable now are dropped before checkOutOfScope. op.Now wins over
-	// the engine clock, matching buildExprContext, so grant window and CEL `now` agree.
+	hasGrantRule := false
+	for _, m := range allowMatches {
+		if m.Rule.GrantID != "" {
+			hasGrantRule = true
+			break
+		}
+	}
+
 	grantNow := op.Now
 	if grantNow.IsZero() {
 		grantNow = e.clock.Now()
@@ -249,7 +255,7 @@ func (e *Engine) compute(ctx context.Context, bundle *Bundle, op Operation, call
 		return d, true, nil
 	}
 	if d, final := e.checkOutOfScope(allowMatches, caller.Role); final {
-		return d, true, nil
+		return d, !hasGrantRule, nil
 	}
 
 	resolved, err := ResolveAllowSet(allowMatches, caller)
@@ -259,17 +265,24 @@ func (e *Engine) compute(ctx context.Context, bundle *Bundle, op Operation, call
 	auditIDs := append([]RuleID(nil), resolved.AppliedRuleIDs...)
 	resolved = applyColumnScope(resolved, op)
 	resolved.BundleVersion = bundle.Version
-	if columnScopeRefused(resolved, op) {
-		return Decision{Outcome: OutcomeDeny, Reason: ReasonOutOfScope, RuleIDs: auditIDs}, true, nil
-	}
 
-	// Not cacheable: CEL gates read inputs outside the key (caller fields, now, rate,
-	// tenant.region), rate limits consume state, and grants lapse on a clock the key
-	// lacks. Widening the key is not a fix. cost_caps stay cacheable via ShapeHash.
-	cacheable := len(resolved.ConstraintExprs) == 0 &&
+	hasCallerRowFilter := false
+	for _, m := range allowMatches {
+		if strings.Contains(m.Rule.RowFilter, "caller.") {
+			hasCallerRowFilter = true
+			break
+		}
+	}
+	cacheable := !hasGrantRule &&
+		!hasCallerRowFilter &&
+		len(resolved.ConstraintExprs) == 0 &&
 		len(resolved.ApprovalRequired) == 0 &&
 		resolved.RateLimits == nil &&
 		resolved.GrantID == ""
+
+	if columnScopeRefused(resolved, op) {
+		return Decision{Outcome: OutcomeDeny, Reason: ReasonOutOfScope, RuleIDs: auditIDs}, cacheable, nil
+	}
 
 	if d, final := e.checkFilters(resolved, op, auditIDs); final {
 		return d, cacheable, nil

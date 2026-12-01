@@ -269,6 +269,9 @@ func (lr *limitedReader) Read(p []byte) (int, error) {
 
 // DecodeRequest rejects input longer than maxBytes.
 func DecodeRequest(r io.Reader, maxBytes int) (Request, error) {
+	if maxBytes <= 0 {
+		return Request{}, fmt.Errorf("abi: maxBytes must be positive, got %d", maxBytes)
+	}
 	lr := &limitedReader{src: r, limit: maxBytes}
 	var req Request
 	if err := json.NewDecoder(lr).Decode(&req); err != nil {

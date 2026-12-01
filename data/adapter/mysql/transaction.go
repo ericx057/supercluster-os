@@ -22,6 +22,9 @@ func (a *MySQLAdapter) Transaction(ctx context.Context, conn core.Connection, fn
 		defer a.admission.Release()
 	}
 
+	if conn == nil {
+		return core.New(core.INVALID_QUERY, "txn_nil_connection")
+	}
 	source := conn.ID()
 
 	m := core.Mutation{

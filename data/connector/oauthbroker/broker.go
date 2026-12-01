@@ -46,9 +46,13 @@ func WithLogger(logf func(format string, args ...any)) Option {
 }
 
 func NewBroker(store TokenStore, providers map[string]ProviderConfig, opts ...Option) *Broker {
+	clonedProviders := make(map[string]ProviderConfig, len(providers))
+	for k, v := range providers {
+		clonedProviders[k] = v
+	}
 	b := &Broker{
 		store:     store,
-		providers: providers,
+		providers: clonedProviders,
 		doer:      &http.Client{Timeout: defaultRefreshTimeout},
 		now:       func() time.Time { return time.Now().UTC() },
 		skew:      defaultClockSkew,

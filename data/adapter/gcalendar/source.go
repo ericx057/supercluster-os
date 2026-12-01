@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 
@@ -145,7 +146,7 @@ func (s *gcalSource) Pull(ctx context.Context, cursor string) ([]ingest.Record, 
 			fmt.Sprintf("gcalendar_events_list_status_%d", resp.StatusCode))
 	}
 	var out eventsListResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&out); err != nil {
 		return nil, "", fmt.Errorf("gcalendar decode events.list: %w", err)
 	}
 	recs := make([]ingest.Record, 0, len(out.Items))

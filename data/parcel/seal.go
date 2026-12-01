@@ -44,8 +44,12 @@ func (s *Sealer) Seal(p Parcel) (string, error) {
 	return base64.RawURLEncoding.EncodeToString(out), nil
 }
 
-// Open re-runs Validate after decryption so parcels minted by older builds meet current rules.
+const maxWireBytes = 256 << 10
+
 func (s *Sealer) Open(wire string) (Parcel, error) {
+	if len(wire) == 0 || len(wire) > maxWireBytes {
+		return Parcel{}, sealRejected()
+	}
 	raw, err := base64.RawURLEncoding.DecodeString(wire)
 	if err != nil {
 		return Parcel{}, sealRejected()

@@ -43,15 +43,26 @@ func (r *ring) push(w *waiter) {
 }
 
 func (r *ring) pop() *waiter {
-	for i := 0; i < len(r.order); i++ {
+	for len(r.order) > 0 {
 		swarm := r.order[0]
-		r.order = append(r.order[1:], swarm)
-		if fifo := r.fifos[swarm]; len(fifo) > 0 {
-			w := fifo[0]
-			r.fifos[swarm] = fifo[1:]
-			r.queued--
-			return w
+		fifo := r.fifos[swarm]
+		if len(fifo) == 0 {
+			delete(r.fifos, swarm)
+			r.order = r.order[1:]
+			continue
 		}
+		w := fifo[0]
+		fifo[0] = nil
+		rest := fifo[1:]
+		r.queued--
+		if len(rest) == 0 {
+			delete(r.fifos, swarm)
+			r.order = r.order[1:]
+		} else {
+			r.fifos[swarm] = rest
+			r.order = append(r.order[1:], swarm)
+		}
+		return w
 	}
 	return nil
 }
@@ -60,8 +71,21 @@ func (r *ring) remove(w *waiter) {
 	fifo := r.fifos[w.swarm]
 	for i, cand := range fifo {
 		if cand == w {
-			r.fifos[w.swarm] = append(fifo[:i:i], fifo[i+1:]...)
+			copy(fifo[i:], fifo[i+1:])
+			fifo[len(fifo)-1] = nil
+			rest := fifo[:len(fifo)-1]
 			r.queued--
+			if len(rest) == 0 {
+				delete(r.fifos, w.swarm)
+				for j, s := range r.order {
+					if s == w.swarm {
+						r.order = append(r.order[:j], r.order[j+1:]...)
+						break
+					}
+				}
+			} else {
+				r.fifos[w.swarm] = rest
+			}
 			return
 		}
 	}
@@ -137,6 +161,9 @@ func (p *Pool) state(k Key) *state {
 }
 
 func (p *Pool) Acquire(ctx context.Context, k Key, class agent.Class, swarm string) (func(), error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	p.mu.Lock()
 	st := p.state(k)
 	if st.inflight < st.limit {

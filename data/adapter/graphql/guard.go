@@ -73,10 +73,45 @@ func parseDocument(document string) (*ast.QueryDocument, *core.Error) {
 	return doc, nil
 }
 
+type fragMetrics struct {
+	relDepth   int
+	complexity int
+}
+
 func walkSelectionSet(
 	set ast.SelectionSet,
 	fragments map[string]*ast.FragmentDefinition,
 	visiting map[string]bool,
+	fieldDepth int,
+) (int, int, *core.Error) {
+	memo := make(map[string]fragMetrics)
+	return walkSelectionSetMemo(set, fragments, visiting, memo, fieldDepth)
+}
+
+func satAdd(a, b int) int {
+	const maxVal = int(^uint(0) >> 1)
+	if a > maxVal-b {
+		return maxVal
+	}
+	return a + b
+}
+
+func satMul(a, b int) int {
+	const maxVal = int(^uint(0) >> 1)
+	if a <= 0 || b <= 0 {
+		return 0
+	}
+	if a > maxVal/b {
+		return maxVal
+	}
+	return a * b
+}
+
+func walkSelectionSetMemo(
+	set ast.SelectionSet,
+	fragments map[string]*ast.FragmentDefinition,
+	visiting map[string]bool,
+	memo map[string]fragMetrics,
 	fieldDepth int,
 ) (int, int, *core.Error) {
 	maxDepth := 0
@@ -87,7 +122,7 @@ func walkSelectionSet(
 			if fieldDepth > maxDepth {
 				maxDepth = fieldDepth
 			}
-			childDepth, childComplexity, err := walkSelectionSet(s.SelectionSet, fragments, visiting, fieldDepth+1)
+			childDepth, childComplexity, err := walkSelectionSetMemo(s.SelectionSet, fragments, visiting, memo, fieldDepth+1)
 			if err != nil {
 				return 0, 0, err
 			}
@@ -95,34 +130,47 @@ func walkSelectionSet(
 				maxDepth = childDepth
 			}
 			mult := fieldMultiplier(s)
-			complexity += mult * (1 + childComplexity)
+			complexity = satAdd(complexity, satMul(mult, satAdd(1, childComplexity)))
 		case *ast.InlineFragment:
-			childDepth, childComplexity, err := walkSelectionSet(s.SelectionSet, fragments, visiting, fieldDepth)
+			childDepth, childComplexity, err := walkSelectionSetMemo(s.SelectionSet, fragments, visiting, memo, fieldDepth)
 			if err != nil {
 				return 0, 0, err
 			}
-			complexity += childComplexity
+			complexity = satAdd(complexity, childComplexity)
 			if childDepth > maxDepth {
 				maxDepth = childDepth
 			}
 		case *ast.FragmentSpread:
 			frag, ok := fragments[s.Name]
 			if !ok {
-				// Without a schema an undefined spread cannot be resolved; it contributes zero.
 				continue
 			}
 			if visiting[s.Name] {
 				return 0, 0, core.New(core.INVALID_QUERY, "graphql_guard_fragment_cycle")
 			}
+			if cached, hit := memo[s.Name]; hit {
+				complexity = satAdd(complexity, cached.complexity)
+				if cached.relDepth > 0 {
+					absDepth := fieldDepth + cached.relDepth - 1
+					if absDepth > maxDepth {
+						maxDepth = absDepth
+					}
+				}
+				continue
+			}
 			visiting[s.Name] = true
-			childDepth, childComplexity, err := walkSelectionSet(frag.SelectionSet, fragments, visiting, fieldDepth)
+			childDepth, childComplexity, err := walkSelectionSetMemo(frag.SelectionSet, fragments, visiting, memo, 1)
 			visiting[s.Name] = false
 			if err != nil {
 				return 0, 0, err
 			}
-			complexity += childComplexity
-			if childDepth > maxDepth {
-				maxDepth = childDepth
+			memo[s.Name] = fragMetrics{relDepth: childDepth, complexity: childComplexity}
+			complexity = satAdd(complexity, childComplexity)
+			if childDepth > 0 {
+				absDepth := fieldDepth + childDepth - 1
+				if absDepth > maxDepth {
+					maxDepth = absDepth
+				}
 			}
 		}
 	}

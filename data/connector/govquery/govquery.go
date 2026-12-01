@@ -37,6 +37,12 @@ type Inputs struct {
 }
 
 func GovernedRead(ctx context.Context, in Inputs) (result.Processed, error) {
+	if in.Gate == nil {
+		return result.Processed{}, core.New(core.INTERNAL_ERROR, "govquery_no_gate")
+	}
+	if in.Adapter == nil {
+		return result.Processed{}, core.New(core.INTERNAL_ERROR, "govquery_no_adapter")
+	}
 	res := in.Gate.Check(ctx, policy.AdapterRequest{Op: in.Op, Caller: in.Caller})
 	if !res.Allow {
 		if res.Err != nil {

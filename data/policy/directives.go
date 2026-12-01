@@ -1,7 +1,7 @@
 package policy
 
-// ResolveActiveDirectives reads the engine's bundle, not a role-keyed lookup, and checks
-// its tenant. ok false means nothing recovered: fail closed if restrictions were required.
+import "time"
+
 func ResolveActiveDirectives(svc *Service, caller Caller, op Operation) (ResolvedAllow, bool, error) {
 	if svc == nil {
 		return ResolvedAllow{}, false, nil
@@ -10,13 +10,24 @@ func ResolveActiveDirectives(svc *Service, caller Caller, op Operation) (Resolve
 	if b == nil || b.Tenant != caller.TenantID {
 		return ResolvedAllow{}, false, nil
 	}
-	_, allowMatches := MatchRules(b.Policy, caller.Role, op)
+	denyMatches, allowMatches := MatchRules(b.Policy, caller.Role, op)
+	if len(denyMatches) > 0 {
+		return ResolvedAllow{}, false, nil
+	}
+	grantNow := op.Now
+	if grantNow.IsZero() {
+		if svc.clock != nil {
+			grantNow = svc.clock.Now()
+		} else {
+			grantNow = time.Now()
+		}
+	}
+	allowMatches = dropInapplicableGrantRules(allowMatches, caller, grantNow)
 	if len(allowMatches) == 0 {
 		return ResolvedAllow{}, false, nil
 	}
 	resolved, err := ResolveAllowSet(allowMatches, caller)
 	if err != nil {
-		// A row_filter that will not compile must deny, not become an unfiltered read.
 		return ResolvedAllow{}, false, err
 	}
 	return applyColumnScope(resolved, op), true, nil

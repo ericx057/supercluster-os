@@ -60,7 +60,7 @@ func allowDirectives(svc *policy.Service, caller policy.Caller, op policy.Operat
 		return policy.ResolvedAllow{}, false
 	}
 	b := svc.ActiveBundle()
-	if b == nil {
+	if b == nil || b.Tenant != caller.TenantID {
 		return policy.ResolvedAllow{}, false
 	}
 	if deny, _ := policy.MatchRules(b.Policy, caller.Role, op); len(deny) > 0 {

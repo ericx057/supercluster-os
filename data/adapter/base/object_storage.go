@@ -199,12 +199,38 @@ func NewPrefixScope(allowed []PrefixSpec) (PrefixScope, error) {
 }
 
 func (p PrefixScope) Check(bucket, key string) error {
+	if hasObjectKeyTraversal(key) {
+		return core.New(core.PERMISSION_DENIED, "object_storage_prefix_denied")
+	}
 	for _, e := range p.allowed {
 		if e.bucket == bucket && strings.HasPrefix(key, e.prefix) {
 			return nil
 		}
 	}
 	return core.New(core.PERMISSION_DENIED, "object_storage_prefix_denied")
+}
+
+func hasObjectKeyTraversal(key string) bool {
+	if strings.ContainsRune(key, '\x00') || strings.Contains(strings.ToLower(key), "%25") {
+		return true
+	}
+	if hasDotDotSegment(key) {
+		return true
+	}
+	unescaped, err := url.PathUnescape(key)
+	if err != nil {
+		return true
+	}
+	return hasDotDotSegment(unescaped)
+}
+
+func hasDotDotSegment(s string) bool {
+	for _, seg := range strings.FieldsFunc(s, func(r rune) bool { return r == '/' || r == '\\' }) {
+		if seg == ".." {
+			return true
+		}
+	}
+	return false
 }
 
 func canonicalObjectPrefix(raw string) (string, error) {

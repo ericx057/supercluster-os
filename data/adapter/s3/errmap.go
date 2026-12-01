@@ -64,6 +64,10 @@ func (m *ErrMap) Wrap(err error) *core.Error {
 	if err == nil {
 		return nil
 	}
+	var ce *core.Error
+	if errors.As(err, &ce) {
+		return ce
+	}
 
 	for _, e := range m.sentinels {
 		if errors.Is(err, e.sentinel) {

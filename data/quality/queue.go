@@ -71,10 +71,19 @@ func (q *findingsQueue) Pending(tenant string) []Finding {
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
+		if out[i].TenantID != out[j].TenantID {
+			return out[i].TenantID < out[j].TenantID
+		}
 		if out[i].Object != out[j].Object {
 			return out[i].Object < out[j].Object
 		}
-		return out[i].Column < out[j].Column
+		if out[i].Column != out[j].Column {
+			return out[i].Column < out[j].Column
+		}
+		if out[i].Family != out[j].Family {
+			return out[i].Family < out[j].Family
+		}
+		return out[i].Label < out[j].Label
 	})
 	return out
 }

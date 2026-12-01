@@ -101,18 +101,20 @@ type Stream struct {
 	mu        sync.Mutex
 	stats     StageStats
 	terminal  error
+	closed    bool
 	closeOnce sync.Once
 	bytesSent int64
 }
 
-// A terminal error outranks buffered rows, so an abandoned stream surfaces on the next call.
 func (s *Stream) Next(ctx context.Context) (Row, bool, error) {
 	if err := s.terminalErr(); err != nil {
 		return Row{}, false, err
 	}
-	if s.idleTimer != nil {
+	s.mu.Lock()
+	if !s.closed && s.idleTimer != nil {
 		s.idleTimer.Reset(s.limits.StreamIdleTimeout)
 	}
+	s.mu.Unlock()
 	select {
 	case item, ok := <-s.buf:
 		if !ok {
@@ -128,17 +130,19 @@ func (s *Stream) Next(ctx context.Context) (Row, bool, error) {
 	}
 }
 
-// Idempotent.
 func (s *Stream) Close() error {
 	s.closeOnce.Do(func() {
-		s.cancel()
-		<-s.done
+		s.mu.Lock()
+		s.closed = true
 		if s.durationTimer != nil {
 			s.durationTimer.Stop()
 		}
 		if s.idleTimer != nil {
 			s.idleTimer.Stop()
 		}
+		s.mu.Unlock()
+		s.cancel()
+		<-s.done
 		s.release()
 	})
 	return nil

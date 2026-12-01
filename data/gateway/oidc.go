@@ -177,7 +177,7 @@ func (v *JWKSVerifier) Verify(_ context.Context, bearer string) (Principal, erro
 	if err := json.Unmarshal(payloadBytes, &claims); err != nil {
 		return Principal{}, fmt.Errorf("%w: payload json: %v", ErrTokenMalformed, err)
 	}
-	now := v.Now()
+	now := v.now()
 	if claims.Exp != 0 {
 		exp := time.Unix(claims.Exp, 0)
 		if now.After(exp.Add(v.Skew)) {
@@ -201,6 +201,11 @@ func (v *JWKSVerifier) Verify(_ context.Context, bearer string) (Principal, erro
 
 	if err := validateAgentClaims(claims); err != nil {
 		return Principal{}, err
+	}
+	if claims.AgentID != "" && claims.Iat != 0 {
+		if time.Unix(claims.Iat, 0).After(now.Add(v.Skew)) {
+			return Principal{}, ErrTokenNotYetValid
+		}
 	}
 	if claims.ParentAgentID != "" && !v.AcceptDelegation {
 		return Principal{}, ErrDelegationRefused
@@ -231,21 +236,23 @@ func audienceMatches(claim any, expected string) bool {
 	return false
 }
 
-// A token without agent_id is an operator token and may not carry delegation claims. One
-// with agent_id needs iat, exp within the ceiling, a non-empty scope and a consistent lineage.
+func (v *JWKSVerifier) now() time.Time {
+	if v.Now != nil {
+		return v.Now()
+	}
+	return time.Now()
+}
+
 func validateAgentClaims(c jwtClaims) error {
 	if err := agent.ValidateLineage(c.AgentID, c.ParentAgentID, c.RootAgentID, c.ParentWorkflow, c.DelegationDepth); err != nil {
 		return fmt.Errorf("%w: %v", ErrTokenMalformed, err)
 	}
 	if c.AgentID == "" {
-		// An owner on a non-agent token would give an operator token a user's identity.
 		if c.Owner != "" {
 			return fmt.Errorf("%w: agent_owner on a token with no agent_id", ErrTokenMalformed)
 		}
 		return nil
 	}
-	// The owner is the revocation key verbatim and the audit scanner rejects hyphenated
-	// UUIDs, so an owner OpaqueID would rewrite must fail here.
 	if c.Owner != "" && agent.OpaqueID(c.Owner) != c.Owner {
 		return fmt.Errorf("%w: agent_owner must be an opaque id, not a hyphenated uuid", ErrTokenMalformed)
 	}
@@ -258,7 +265,12 @@ func validateAgentClaims(c jwtClaims) error {
 	if c.Iat == 0 {
 		return ErrAgentTokenNoIat
 	}
-	if time.Unix(c.Exp, 0).Sub(time.Unix(c.Iat, 0)) > MaxAgentTokenTTL {
+	iat := time.Unix(c.Iat, 0)
+	exp := time.Unix(c.Exp, 0)
+	if exp.Before(iat) {
+		return fmt.Errorf("%w: exp precedes iat", ErrTokenMalformed)
+	}
+	if exp.Sub(iat) > MaxAgentTokenTTL {
 		return ErrAgentTokenTTLTooLong
 	}
 	if len(c.ScopeSources) == 0 {
@@ -332,16 +344,20 @@ func NewHTTPJWKSProvider(jwksURL string, ttl time.Duration, now func() time.Time
 	}
 }
 
-// On refresh failure cached keys are served up to MaxStale; an empty cache fails hard.
+func (p *HTTPJWKSProvider) now() time.Time {
+	if p.Now != nil {
+		return p.Now()
+	}
+	return time.Now()
+}
+
 func (p *HTTPJWKSProvider) KeyByKID(kid string) (any, string, error) {
 	p.mu.Lock()
 	cached, cachedFound := p.keys[kid]
-	cacheFresh := p.Now().Sub(p.fetchedAt) < p.TTL
+	cacheFresh := p.now().Sub(p.fetchedAt) < p.TTL
 	cacheEmpty := len(p.keys) == 0
 	if cacheFresh && !cachedFound && !cacheEmpty {
-		// Unknown kid on a fresh cache: allow one refetch per window so
-		// unauthenticated callers cannot drive IdP traffic.
-		now := p.Now()
+		now := p.now()
 		if now.Sub(p.lastMissAt) < unknownKidRefetchWindow {
 			p.mu.Unlock()
 			return nil, "", fmt.Errorf("kid %q not in JWKS", kid)
@@ -353,7 +369,6 @@ func (p *HTTPJWKSProvider) KeyByKID(kid string) (any, string, error) {
 		return cached.Public, cached.Alg, nil
 	}
 	if err := p.refresh(); err != nil {
-		// An empty cache must hard-fail so callers see the JWKS issue.
 		if cacheEmpty {
 			return nil, "", err
 		}
@@ -363,7 +378,7 @@ func (p *HTTPJWKSProvider) KeyByKID(kid string) (any, string, error) {
 		staleKey, staleFound := p.keys[kid]
 		p.mu.Unlock()
 
-		now := p.Now()
+		now := p.now()
 		age := now.Sub(lastSuccess)
 		slog.Warn("oidc: JWKS refresh failed; serving from stale cache",
 			"kid", kid,
@@ -458,6 +473,9 @@ func (p *HTTPJWKSProvider) doRefresh() error {
 		if k.Kty != "RSA" {
 			continue
 		}
+		if k.Use != "" && k.Use != "sig" {
+			continue
+		}
 		nBytes, err := base64.RawURLEncoding.DecodeString(k.N)
 		if err != nil {
 			return fmt.Errorf("oidc: jwks kid=%q n: %w", k.Kid, err)
@@ -497,7 +515,7 @@ func (p *HTTPJWKSProvider) doRefresh() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.keys = parsed
-	now := p.Now()
+	now := p.now()
 	p.fetchedAt = now
 	p.lastSuccessAt = now
 	return nil

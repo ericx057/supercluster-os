@@ -35,12 +35,12 @@ func TestIntegrationDirtyFixtureGolden(t *testing.T) {
 	validator, _ := NewValidator(newFakeSchema(), NewReferenceRegistry())
 	svc, _ := NewService(ServiceConfig{
 		Validator: validator, Approvals: approvals, Store: NewMemoryStore(),
-		PreviewGate: allowGate{}, Sample: src, References: NewReferenceRegistry(),
+		PreviewGate: allowGate{}, Sample: src, References: NewReferenceRegistry(), Residency: testResidency, CallerRegion: testRegion,
 		Redaction: func(string) core.RedactionRule { return core.RedactionNone },
 		Clock:     func() time.Time { return fixedClock() },
 	})
 
-	canon, _ := Canonicalise(rs)
+	canon, _ := Canonicalise("t1", 1, rs)
 	app := Approval{Signature: signature.Signature{KeyID: signature.KeyID("op"), Sig: ed25519.Sign(priv, canon)}, Canonical: canon}
 	if _, err := svc.Publish(context.Background(), PublishRequest{Tenant: "t1", OperatorID: "op", Version: 1, Ruleset: rs, Approval: app}); err != nil {
 		t.Fatalf("publish: %v", err)
@@ -80,13 +80,13 @@ func TestIntegrationPublishRejectsSchemaInvalid(t *testing.T) {
 	approvals, _ := NewApprovalGate(signature.NewKeyRing())
 	svc, _ := NewService(ServiceConfig{
 		Validator: validator, Approvals: approvals, Store: NewMemoryStore(),
-		PreviewGate: allowGate{}, References: NewReferenceRegistry(),
+		PreviewGate: allowGate{}, References: NewReferenceRegistry(), Residency: testResidency, CallerRegion: testRegion,
 	})
 	bad := Ruleset{
 		Name: "x", Target: Target{Source: "crm", Object: "contacts"},
 		Rules: []Rule{{ID: "1", Column: "does_not_exist", Type: RuleTypeNormalize, Ops: []string{"trim"}}},
 	}
-	canon, _ := Canonicalise(bad)
+	canon, _ := Canonicalise("t1", 1, bad)
 	_, err := svc.Publish(context.Background(), PublishRequest{Tenant: "t1", OperatorID: "op", Version: 1, Ruleset: bad, Approval: Approval{Canonical: canon}})
 	var ce *core.Error
 	if !errors.As(err, &ce) || ce.Code != core.CLEANSE_RULE_INVALID {

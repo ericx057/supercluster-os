@@ -390,30 +390,20 @@ func TestMySQL_RelDriver_BeginTx_AppliesIsolationAndReadOnly(t *testing.T) {
 		t.Fatal("BeginTx: returned nil Tx")
 	}
 
-	gotQueries := rec.recordedQueries()
-	foundIso, foundRO := false, false
-	for _, q := range gotQueries {
-		if q == "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ" {
-			foundIso = true
-		}
-		if q == "SET TRANSACTION READ ONLY" {
-			foundRO = true
-		}
+	got, ok := rc.lastBeginOpts()
+	if !ok || got.Isolation != IsoRepeatableRead || !got.ReadOnly {
+		t.Errorf("BeginTx options = %+v (called=%v), want RepeatableRead + ReadOnly", got, ok)
 	}
-	if !foundIso {
-		t.Errorf("missing SET TRANSACTION ISOLATION LEVEL REPEATABLE READ in %v", gotQueries)
-	}
-	if !foundRO {
-		t.Errorf("missing SET TRANSACTION READ ONLY in %v", gotQueries)
+	if q := rec.recordedQueries(); len(q) != 0 {
+		t.Errorf("no statements may run after START TRANSACTION, got %v", q)
 	}
 }
 
-func TestMySQL_RelDriver_BeginTx_RollsBackOnSetTransactionFailure(t *testing.T) {
+func TestMySQL_RelDriver_BeginTx_PropagatesBeginError(t *testing.T) {
 	t.Parallel()
 	a, drv := makeAdapter(t)
-	wantErr := errors.New("set_transaction_boom")
-	rec := &recordingTx{errExec: wantErr}
-	rc := &recordingConn{id: 2, tx: rec}
+	wantErr := errors.New("begin_boom")
+	rc := &recordingConn{id: 2, beginErr: wantErr}
 	drv.pool = &recordingPool{conns: []*recordingConn{rc}}
 
 	conn, err := a.Connect(context.Background(), makeConnectCfg())
@@ -423,20 +413,9 @@ func TestMySQL_RelDriver_BeginTx_RollsBackOnSetTransactionFailure(t *testing.T) 
 	defer conn.Close()
 
 	rd := a.RelationalAdapter.Driver()
-	_, gotErr := rd.BeginTx(context.Background(), conn, base.TxnOptions{
-		Isolation: base.IsoRepeatableRead,
-	})
-	if gotErr == nil {
-		t.Fatal("BeginTx: expected SET TRANSACTION error, got nil")
-	}
+	_, gotErr := rd.BeginTx(context.Background(), conn, base.TxnOptions{Isolation: base.IsoRepeatableRead})
 	if !errors.Is(gotErr, wantErr) {
 		t.Errorf("BeginTx error: got %v, want %v", gotErr, wantErr)
-	}
-	rec.mu.Lock()
-	rollbacks := rec.rollbackCnt
-	rec.mu.Unlock()
-	if rollbacks != 1 {
-		t.Errorf("Rollback call count after SET TRANSACTION failure = %d, want 1", rollbacks)
 	}
 }
 
@@ -594,14 +573,13 @@ func TestMySQL_RelDriver_BeginTx_AppliesEveryIsolationLevel(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		in   base.IsolationLevel
-		want string
+		want IsolationLevel
 	}{
-		{base.IsoReadUncommitted, "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED"},
-		{base.IsoReadCommitted, "SET TRANSACTION ISOLATION LEVEL READ COMMITTED"},
-		{base.IsoRepeatableRead, "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"},
-		{base.IsoSerializable, "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE"},
-
-		{base.IsoDefault, "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"},
+		{base.IsoReadUncommitted, IsoReadUncommitted},
+		{base.IsoReadCommitted, IsoReadCommitted},
+		{base.IsoRepeatableRead, IsoRepeatableRead},
+		{base.IsoSerializable, IsoSerializable},
+		{base.IsoDefault, IsoRepeatableRead},
 	}
 	for _, tc := range cases {
 		tc := tc
@@ -620,15 +598,8 @@ func TestMySQL_RelDriver_BeginTx_AppliesEveryIsolationLevel(t *testing.T) {
 			if _, err := rd.BeginTx(context.Background(), conn, base.TxnOptions{Isolation: tc.in}); err != nil {
 				t.Fatalf("BeginTx: %v", err)
 			}
-			found := false
-			for _, q := range rec.recordedQueries() {
-				if q == tc.want {
-					found = true
-					break
-				}
-			}
-			if !found {
-				t.Errorf("missing %q in recorded queries %v", tc.want, rec.recordedQueries())
+			if got, ok := rc.lastBeginOpts(); !ok || got.Isolation != tc.want {
+				t.Errorf("BeginTx isolation = %v (called=%v), want %v", got.Isolation, ok, tc.want)
 			}
 		})
 	}

@@ -162,14 +162,25 @@ func (c *Controller) AdmitAgent(p agent.Principal) error {
 			}
 		}
 	}
+	now := c.now()
+	minStart := now.Truncate(time.Minute)
+	c.maybeSweep(minStart)
+	agentKeys := make([]string, 0, len(ids))
 	for _, id := range ids {
-		if !c.allow("agent/"+p.Tenant+"/"+id, rpm) {
+		k := "agent/" + p.Tenant + "/" + id
+		if !c.canAllow(k, rpm, now, minStart) {
 			return c.deny("agent_rate_exceeded")
 		}
+		agentKeys = append(agentKeys, k)
 	}
-	if !c.allow("swarm/"+p.Tenant+"/"+Cohort(p), swarmRPM) {
+	swarmKey := "swarm/" + p.Tenant + "/" + Cohort(p)
+	if !c.canAllow(swarmKey, swarmRPM, now, minStart) {
 		return c.deny("swarm_rate_exceeded")
 	}
+	for _, k := range agentKeys {
+		c.commitAllow(k, minStart)
+	}
+	c.commitAllow(swarmKey, minStart)
 	return nil
 }
 
@@ -200,12 +211,19 @@ func (c *Controller) AdmitBackend(tenant, source string, ceilingPerMin int) erro
 	if ceilingPerMin < 1 {
 		return c.deny("ceiling_below_replica_share")
 	}
-	if !c.allow("backend/"+tenant+"/"+source, ceilingPerMin) {
+	now := c.now()
+	minStart := now.Truncate(time.Minute)
+	c.maybeSweep(minStart)
+	tenantKey := "backend/" + tenant + "/" + source
+	globalKey := "backend-global/" + source
+	if !c.canAllow(tenantKey, ceilingPerMin, now, minStart) {
 		return c.deny("backend_rate_exceeded")
 	}
-	if !c.allow("backend-global/"+source, ceilingPerMin) {
+	if !c.canAllow(globalKey, ceilingPerMin, now, minStart) {
 		return c.deny("backend_rate_exceeded")
 	}
+	c.commitAllow(tenantKey, minStart)
+	c.commitAllow(globalKey, minStart)
 	return nil
 }
 
@@ -228,16 +246,23 @@ func (c *Controller) ChargeCost(p agent.Principal, units int64) {
 	}
 }
 
-// allow must be called with c.mu held.
 func (c *Controller) allow(key string, rpm int) bool {
 	now := c.now()
 	minStart := now.Truncate(time.Minute)
+	c.maybeSweep(minStart)
+	if !c.canAllow(key, rpm, now, minStart) {
+		return false
+	}
+	c.commitAllow(key, minStart)
+	return true
+}
+
+func (c *Controller) canAllow(key string, rpm int, now, minStart time.Time) bool {
 	w := c.windows[key]
 	if w == nil {
 		w = &window{start: minStart}
 		c.windows[key] = w
 	}
-	c.maybeSweep(minStart)
 	switch {
 	case w.start.Equal(minStart):
 	case w.start.Add(time.Minute).Equal(minStart):
@@ -246,11 +271,16 @@ func (c *Controller) allow(key string, rpm int) bool {
 		w.prev, w.cur, w.start = 0, 0, minStart
 	}
 	elapsedFrac := float64(now.Sub(minStart)) / float64(time.Minute)
-	if estimate := float64(w.prev)*(1-elapsedFrac) + float64(w.cur); estimate >= float64(rpm) {
-		return false
+	return float64(w.prev)*(1-elapsedFrac)+float64(w.cur) < float64(rpm)
+}
+
+func (c *Controller) commitAllow(key string, minStart time.Time) {
+	w := c.windows[key]
+	if w == nil {
+		w = &window{start: minStart}
+		c.windows[key] = w
 	}
 	w.cur++
-	return true
 }
 
 // maybeSweep runs every sweepEveryAdmissions admissions or once CostTTL has elapsed, so expired

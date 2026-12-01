@@ -75,6 +75,9 @@ func (c *Cache) Put(key string, val any) { c.PutSized(key, val, 0) }
 // PutSized stores val under key, refreshing TTL and evicting LRU past the entry
 // or byte bound. A val over the per-entry budget is not kept, nor is the one it replaces.
 func (c *Cache) PutSized(key string, val any, size int64) {
+	if size < 0 {
+		size = 0
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if el, ok := c.idx[key]; ok {

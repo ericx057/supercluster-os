@@ -41,15 +41,15 @@ func runAggregationWhitelist(t *testing.T, s Suite) {
 	}
 
 	t.Run("Aggregator_RejectsInvalidPipelineWithPermissionDenied", func(t *testing.T) {
-		_, conn := connectFresh(t, s)
-		agg, _ := a.(core.Aggregator)
+		freshA, conn := connectFresh(t, s)
+		agg, _ := freshA.(core.Aggregator)
 		_, err := agg.Aggregate(context.Background(), conn, s.InvalidAggregation)
 		assertCoreError(t, err, core.PERMISSION_DENIED, core.INVALID_QUERY)
 	})
 
 	t.Run("Aggregator_AcceptsWhitelistedPipeline", func(t *testing.T) {
-		_, conn := connectFresh(t, s)
-		agg, _ := a.(core.Aggregator)
+		freshA, conn := connectFresh(t, s)
+		agg, _ := freshA.(core.Aggregator)
 		if _, err := agg.Aggregate(context.Background(), conn, s.ValidAggregation); err != nil {
 			t.Errorf("ValidAggregation rejected: %v", err)
 		}

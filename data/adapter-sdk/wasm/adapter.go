@@ -421,10 +421,12 @@ func (a *WasmAdapter) invoke(ctx context.Context, method abi.Method, payload jso
 
 	resp, invokeErr := inst.Invoke(ctx, req)
 	if invokeErr != nil {
-		// Discard the trapped instance; the pool replaces it.
 		coreErr, ok := invokeErr.(*core.Error)
 		isGuestPanic := ok && coreErr.Code == core.INTERNAL_ERROR
-		a.pool.Put(inst, !isGuestPanic)
+		isClosedByContext := ok && (coreErr.Code == core.ADAPTER_BUDGET_EXCEEDED ||
+			coreErr.Code == core.CONTEXT_CANCELED ||
+			coreErr.Code == core.QUERY_TIMEOUT)
+		a.pool.Put(inst, !isGuestPanic && !isClosedByContext)
 		if isGuestPanic {
 			return nil, core.New(core.INTERNAL_ERROR, "guest adapter panicked")
 		}

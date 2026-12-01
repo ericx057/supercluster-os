@@ -6,9 +6,17 @@ import (
 	"strconv"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 func (a *DynamoDBAdapter) Mutate(ctx context.Context, conn core.Connection, m core.Mutation) (core.Result, error) {
+	verb := policy.VerbWrite
+	if m.Verb == core.MutationVerbDelete {
+		verb = policy.VerbDelete
+	}
+	if _, gateErr := a.runGate(ctx, verb, m.Target, nil, policy.FilterKeys(m.Conditions.Root)); gateErr != nil {
+		return core.Result{}, gateErr
+	}
 	dc, ok := conn.(*dynamoConnection)
 	if !ok {
 		return core.Result{}, core.New(core.INVALID_QUERY, "dynamodb_mutate_foreign_connection")

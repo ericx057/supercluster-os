@@ -229,7 +229,7 @@ var numericTypes = map[string]struct{}{
 }
 
 // Anchored, so multi-clause expressions fall through to CEL.
-var simpleConstraint = regexp.MustCompile(`^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*(==|!=|<=|>=|<|>|=)\s*(.+?)\s*$`)
+var simpleConstraint = regexp.MustCompile(`^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*(==|!=|<=|>=|<|>|=)\s*(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|'[^']*'|"[^"]*"|true|false)\s*$`)
 
 var numericLiteral = regexp.MustCompile(`^-?\d+(\.\d+)?([eE][+-]?\d+)?$`)
 

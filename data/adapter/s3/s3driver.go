@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"strings"
 	"time"
 
@@ -317,7 +318,11 @@ func (c *realClient) HeadObject(ctx context.Context, in HeadObjectInput) (*HeadO
 }
 
 func (c *realClient) CopyObject(ctx context.Context, in CopyObjectInput) (*CopyObjectOutput, error) {
-	src := in.SourceBucket + "/" + in.SourceKey
+	parts := strings.Split(in.SourceKey, "/")
+	for i, part := range parts {
+		parts[i] = url.PathEscape(part)
+	}
+	src := url.PathEscape(in.SourceBucket) + "/" + strings.Join(parts, "/")
 	sdkIn := &awss3.CopyObjectInput{
 		Bucket:     aws.String(in.DestBucket),
 		Key:        aws.String(in.DestKey),
@@ -395,6 +400,9 @@ func (c *realClient) GetBucketObjectLockConfig(ctx context.Context, in GetBucket
 		if r := out.ObjectLockConfiguration.Rule; r != nil && r.DefaultRetention != nil {
 			defaultMode = string(r.DefaultRetention.Mode)
 			defaultDays = int(aws.ToInt32(r.DefaultRetention.Days))
+			if defaultDays == 0 && r.DefaultRetention.Years != nil {
+				defaultDays = int(aws.ToInt32(r.DefaultRetention.Years)) * 365
+			}
 		}
 	}
 	return &GetBucketObjectLockConfigOutput{
@@ -450,9 +458,9 @@ func isObjectLockNotFound(err error) bool {
 }
 
 func encodeTags(tags map[string]string) string {
-	parts := make([]string, 0, len(tags))
+	vals := url.Values{}
 	for k, v := range tags {
-		parts = append(parts, k+"="+v)
+		vals.Set(k, v)
 	}
-	return strings.Join(parts, "&")
+	return vals.Encode()
 }

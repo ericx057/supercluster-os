@@ -143,18 +143,10 @@ func (k *MemoryKeyring) Rotate(tenant string, key []byte) (int, error) {
 	keyCopy := make([]byte, len(key))
 	copy(keyCopy, key)
 
-	k.mu.Lock()
-	tk, ok := k.tenants[tenant]
-	if !ok {
-		if k.emit != nil {
-			k.emit(RotationEvent{Tenant: tenant, OldVersion: 0, NewVersion: 1, At: k.now()})
-		}
-		tk = &tenantKeys{keys: [][]byte{keyCopy}, current: 1}
-		k.tenants[tenant] = tk
-		k.mu.Unlock()
+	tk, created := k.getOrCreateTenant(tenant, keyCopy)
+	if created {
 		return 1, nil
 	}
-	k.mu.Unlock()
 
 	tk.mu.Lock()
 	defer tk.mu.Unlock()
@@ -166,6 +158,21 @@ func (k *MemoryKeyring) Rotate(tenant string, key []byte) (int, error) {
 	tk.keys = append(tk.keys, keyCopy)
 	tk.current = newVersion
 	return newVersion, nil
+}
+
+func (k *MemoryKeyring) getOrCreateTenant(tenant string, keyCopy []byte) (*tenantKeys, bool) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	tk, ok := k.tenants[tenant]
+	if ok {
+		return tk, false
+	}
+	if k.emit != nil {
+		k.emit(RotationEvent{Tenant: tenant, OldVersion: 0, NewVersion: 1, At: k.now()})
+	}
+	tk = &tenantKeys{keys: [][]byte{keyCopy}, current: 1}
+	k.tenants[tenant] = tk
+	return tk, true
 }
 
 func (k *MemoryKeyring) lookupTenant(tenant string) *tenantKeys {

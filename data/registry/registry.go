@@ -236,10 +236,6 @@ func (r *InMemoryRegistry) Update(ctx context.Context, s Source) (Source, error)
 		r.mu.Unlock()
 		return Source{}, core.New(core.SCHEMA_NOT_FOUND, "source_not_found")
 	}
-	if existing.Tenant != s.Tenant {
-		r.mu.Unlock()
-		return Source{}, core.New(core.INVALID_QUERY, "tenant_mismatch")
-	}
 	priorSnapshot := copySource(*existing)
 	changed := diffChangedFields(*existing, s)
 	now := r.now()
@@ -248,6 +244,7 @@ func (r *InMemoryRegistry) Update(ctx context.Context, s Source) (Source, error)
 	updated.CreatedAt = existing.CreatedAt
 	updated.UpdatedAt = now
 	updated.DisabledAt = existing.DisabledAt
+	updated.PinnedAdapterVersion = existing.PinnedAdapterVersion
 	r.entries[key] = &updated
 	out := copySource(updated)
 	r.mu.Unlock()

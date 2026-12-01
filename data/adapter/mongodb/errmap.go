@@ -66,7 +66,7 @@ func (m *ErrMap) classify(err error) core.ErrorCode {
 	}
 
 	var netErr *net.OpError
-	if errors.As(err, &netErr) {
+	if errors.As(err, &netErr) && netErr.Err != nil {
 		msg := strings.ToLower(netErr.Err.Error())
 		switch {
 		case strings.Contains(msg, "connection refused"):

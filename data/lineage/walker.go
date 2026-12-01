@@ -99,6 +99,7 @@ func (w *Walker) Walk(ctx context.Context, tenant string, seed ResultID,
 		})
 
 		nextFrontier := make([]LinkRecord, 0)
+		queued := make(map[string]struct{})
 		for _, rec := range frontier {
 			if _, seen := visited[rec.LinkID]; seen {
 				continue
@@ -118,6 +119,10 @@ func (w *Walker) Walk(ctx context.Context, tenant string, seed ResultID,
 				if _, seen := visited[n.LinkID]; seen {
 					continue
 				}
+				if _, dup := queued[n.LinkID]; dup {
+					continue
+				}
+				queued[n.LinkID] = struct{}{}
 				nextFrontier = append(nextFrontier, n)
 			}
 		}

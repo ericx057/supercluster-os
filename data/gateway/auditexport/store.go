@@ -62,6 +62,9 @@ func (s *Store) Sinks(ctx context.Context, tenant string) ([]Sink, error) {
 
 // Any external ID on sk is ignored: existing IDs are kept, or a new one is minted.
 func (s *Store) PutSink(ctx context.Context, sk Sink) (Sink, error) {
+	if err := sk.Validate(); err != nil {
+		return Sink{}, err
+	}
 	old, rev, err := s.getSink(ctx, sk.Tenant, sk.ID)
 	switch {
 	case err == nil:
@@ -74,7 +77,10 @@ func (s *Store) PutSink(ctx context.Context, sk Sink) (Sink, error) {
 		}
 		sk.ExternalIDMinted, sk.PendingExternalID = true, ""
 	}
-	return sk, s.casSink(ctx, sk, rev)
+	if err := s.casSink(ctx, sk, rev); err != nil {
+		return Sink{}, err
+	}
+	return sk, nil
 }
 
 var (
@@ -92,7 +98,10 @@ func (s *Store) RotateExternalID(ctx context.Context, tenant, id string) (Sink, 
 	if sk.PendingExternalID, err = NewExternalID(); err != nil {
 		return Sink{}, err
 	}
-	return sk, s.casSink(ctx, sk, rev)
+	if err := s.casSink(ctx, sk, rev); err != nil {
+		return Sink{}, err
+	}
+	return sk, nil
 }
 
 // Promotes the pending ID only if Probe succeeds and the sink is unchanged.
@@ -111,7 +120,10 @@ func (s *Store) ConfirmExternalID(ctx context.Context, tenant, id string) (Sink,
 	if err := s.Probe(ctx, sk); err != nil {
 		return Sink{}, fmt.Errorf("%w: %v", ErrExternalIDNotAccepted, err)
 	}
-	return sk, s.casSink(ctx, sk, rev)
+	if err := s.casSink(ctx, sk, rev); err != nil {
+		return Sink{}, err
+	}
+	return sk, nil
 }
 
 func (s *Store) getSink(ctx context.Context, tenant, id string) (Sink, int64, error) {

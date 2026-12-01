@@ -42,9 +42,11 @@ func (c compiledRuleset) ApplyRow(row Row) []CellResult {
 	}
 	results := make([]CellResult, 0, len(c.rules))
 	for _, rule := range c.rules {
-		// Apply errors are unreachable once Compile has accepted the rule.
-		out, act, _ := rule.transform.Apply(work, rule.column)
-		if act == ActionChanged {
+		out, act, err := rule.transform.Apply(work, rule.column)
+		if err != nil {
+			act = ActionQuarantine
+			out = work[rule.column]
+		} else if act == ActionChanged {
 			work[rule.column] = out
 		}
 		results = append(results, CellResult{Column: rule.column, Out: out, Act: act})

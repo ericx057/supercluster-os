@@ -252,3 +252,50 @@ class TestGarbledErrorBody:
             )
         finally:
             server.shutdown()
+
+
+class TestSecurityRegressions:
+    def test_clean_job_status_encodes_job_id(self) -> None:
+        captured: dict[str, str] = {}
+
+        class _CapturePath(_StubHandler):
+            def do_GET(self) -> None:  # noqa: N802
+                captured["path"] = self.path
+                self._serve_next()
+
+        server = HTTPServer(("127.0.0.1", 0), _CapturePath)
+        server.responses = [(200, _HAPPY_STATUS)]  # type: ignore[attr-defined]
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        try:
+            c = Client(base_url=base, token="tok")
+            c.clean_job_status(job_id="../../v1/catalog?tenant=evil#", tenant="acme")
+            assert "%2F" in captured["path"]
+            assert "../" not in captured["path"]
+        finally:
+            server.shutdown()
+
+    def test_case_insensitive_https_requires_mtls_and_rejects_bad_scheme(self) -> None:
+        with pytest.raises(ValueError):
+            Client(base_url="HTTPS://gateway.example.com", token="tok")
+        with pytest.raises(ValueError):
+            Client(base_url="file:///etc/passwd", token="tok")
+
+    def test_202_approval_required_envelope_raises(self) -> None:
+        server, base = _start_stub([(202, {"code": 10, "message": "approval needed"})])
+        try:
+            c = Client(base_url=base, token="tok")
+            with pytest.raises(DataPlaneError) as exc_info:
+                c.clean_job_status(job_id="j1", tenant="t1")
+            assert exc_info.value.code == int(ErrorCode.APPROVAL_REQUIRED)
+        finally:
+            server.shutdown()
+
+    def test_from_error_rejects_bool_code_and_handles_bad_retry_after(self) -> None:
+        from supercluster_data_sdk import RateLimited, from_error
+
+        assert from_error({"code": True, "message": "x"}) is None
+        err = from_error({"code": 2, "message": "slow down", "retry_after_ms": "soon"})
+        assert isinstance(err, RateLimited)
+        assert err.retry_after_ms == 0

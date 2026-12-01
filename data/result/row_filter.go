@@ -3,6 +3,7 @@ package result
 import (
 	"bytes"
 	"context"
+	"math"
 	"regexp"
 	"time"
 
@@ -154,6 +155,9 @@ func (ev *filterEvaluator) evalLeaf(n core.FilterNode, row Row) (bool, error) {
 		if err != nil {
 			return false, err
 		}
+		if col.Kind != KindString && col.Kind != KindBytes {
+			return false, nil
+		}
 		return re.MatchString(stringForMask(col)), nil
 	case core.FilterOpBetween:
 		if len(n.Values) != 2 {
@@ -281,6 +285,9 @@ func compareKindOrder(col Column, raw any) (int, bool) {
 		return 0, true
 	case KindFloat64:
 		x := raw.(float64)
+		if math.IsNaN(col.Value.Float64Val) || math.IsNaN(x) {
+			return 0, false
+		}
 		switch {
 		case col.Value.Float64Val < x:
 			return -1, true

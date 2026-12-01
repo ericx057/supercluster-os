@@ -6,9 +6,17 @@ import (
 	"google.golang.org/protobuf/types/dynamicpb"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 func (a *GrpcAdapter) Mutate(ctx context.Context, conn core.Connection, m core.Mutation) (core.Result, error) {
+	verb := policy.VerbWrite
+	if m.Verb == core.MutationVerbDelete {
+		verb = policy.VerbDelete
+	}
+	if gateErr := a.runGate(ctx, verb, m.Target); gateErr != nil {
+		return core.Result{}, gateErr
+	}
 	gc, err := castConnection(conn)
 	if err != nil {
 		return core.Result{}, err

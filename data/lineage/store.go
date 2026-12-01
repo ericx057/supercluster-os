@@ -25,7 +25,7 @@ type InMemStore struct {
 
 	forwardIdx map[string]map[ResultID][]string
 
-	backwardIdx map[string]map[ResultID]string
+	backwardIdx map[string]map[ResultID][]string
 
 	rowHashIdx map[string]map[string][]string
 }
@@ -34,7 +34,7 @@ func NewInMemStore() *InMemStore {
 	return &InMemStore{
 		records:     make(map[string]map[string]LinkRecord),
 		forwardIdx:  make(map[string]map[ResultID][]string),
-		backwardIdx: make(map[string]map[ResultID]string),
+		backwardIdx: make(map[string]map[ResultID][]string),
 		rowHashIdx:  make(map[string]map[string][]string),
 	}
 }
@@ -88,11 +88,7 @@ func (s *InMemStore) Backward(ctx context.Context, tenant string, resultID Resul
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	linkID, ok := s.backwardIdx[tenant][resultID]
-	if !ok {
-		return []LinkRecord{}, nil
-	}
-	return s.collectByLinkIDs(tenant, []string{linkID}), nil
+	return s.collectByLinkIDs(tenant, s.backwardIdx[tenant][resultID]), nil
 }
 
 func (s *InMemStore) ByRowHash(ctx context.Context, tenant, rowHash string) ([]LinkRecord, error) {
@@ -182,10 +178,10 @@ func (s *InMemStore) removeFromForwardIdx(tenant, linkID string, derivedFrom []R
 func (s *InMemStore) setBackwardIdx(tenant, linkID string, mutation ResultID) {
 	byMutation, ok := s.backwardIdx[tenant]
 	if !ok {
-		byMutation = make(map[ResultID]string)
+		byMutation = make(map[ResultID][]string)
 		s.backwardIdx[tenant] = byMutation
 	}
-	byMutation[mutation] = linkID
+	byMutation[mutation] = appendUniqueString(byMutation[mutation], linkID)
 }
 
 func (s *InMemStore) clearBackwardIdx(tenant, linkID string, mutation ResultID) {
@@ -193,7 +189,8 @@ func (s *InMemStore) clearBackwardIdx(tenant, linkID string, mutation ResultID) 
 	if !ok {
 		return
 	}
-	if byMutation[mutation] == linkID {
+	byMutation[mutation] = removeString(byMutation[mutation], linkID)
+	if len(byMutation[mutation]) == 0 {
 		delete(byMutation, mutation)
 	}
 }
@@ -208,8 +205,17 @@ func (s *InMemStore) addToRowHashIdx(tenant, linkID string, rowHashes []string) 
 		s.rowHashIdx[tenant] = byHash
 	}
 	for _, h := range rowHashes {
-		byHash[h] = append(byHash[h], linkID)
+		byHash[h] = appendUniqueString(byHash[h], linkID)
 	}
+}
+
+func appendUniqueString(slice []string, item string) []string {
+	for _, s := range slice {
+		if s == item {
+			return slice
+		}
+	}
+	return append(slice, item)
 }
 
 func (s *InMemStore) removeFromRowHashIdx(tenant, linkID string, rowHashes []string) {

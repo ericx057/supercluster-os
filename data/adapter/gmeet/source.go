@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
@@ -210,7 +212,22 @@ func (s *gmeetSource) listRecords(ctx context.Context, scanFrom time.Time) ([]co
 	return out.ConferenceRecords, nil
 }
 
+func validResourcePath(name string) bool {
+	if name == "" || strings.HasPrefix(name, "/") || strings.Contains(name, "://") || strings.ContainsAny(name, "?#\\\x00") {
+		return false
+	}
+	for _, seg := range strings.Split(name, "/") {
+		if seg == "" || seg == "." || seg == ".." {
+			return false
+		}
+	}
+	return true
+}
+
 func (s *gmeetSource) listTranscripts(ctx context.Context, recordName string) ([]transcript, error) {
+	if !validResourcePath(recordName) {
+		return nil, core.New(core.INVALID_QUERY, "gmeet_invalid_record_name")
+	}
 	var out listTranscriptsResponse
 	if err := s.getJSON(ctx, s.baseURL+"/v2/"+recordName+"/transcripts", &out); err != nil {
 		return nil, err
@@ -219,6 +236,9 @@ func (s *gmeetSource) listTranscripts(ctx context.Context, recordName string) ([
 }
 
 func (s *gmeetSource) listEntries(ctx context.Context, transcriptName string) ([]transcriptEntry, error) {
+	if !validResourcePath(transcriptName) {
+		return nil, core.New(core.INVALID_QUERY, "gmeet_invalid_transcript_name")
+	}
 	var out listEntriesResponse
 	if err := s.getJSON(ctx, s.baseURL+"/v2/"+transcriptName+"/entries", &out); err != nil {
 		return nil, err
@@ -246,7 +266,7 @@ func (s *gmeetSource) getJSON(ctx context.Context, u string, dst any) error {
 	if resp.StatusCode != http.StatusOK {
 		return core.New(core.SOURCE_UNAVAILABLE, fmt.Sprintf("gmeet_status_%d", resp.StatusCode))
 	}
-	if err := json.NewDecoder(resp.Body).Decode(dst); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(dst); err != nil {
 		return fmt.Errorf("gmeet decode %s: %w", u, err)
 	}
 	return nil

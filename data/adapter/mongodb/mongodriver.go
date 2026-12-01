@@ -256,6 +256,9 @@ func (s *realSession) StartTransaction(opts TransactionOptions) error {
 	}
 	return s.s.StartTransaction(o)
 }
+func (s *realSession) Bind(ctx context.Context) context.Context {
+	return mongodrv.NewSessionContext(ctx, s.s)
+}
 func (s *realSession) CommitTransaction(ctx context.Context) error { return s.s.CommitTransaction(ctx) }
 func (s *realSession) AbortTransaction(ctx context.Context) error  { return s.s.AbortTransaction(ctx) }
 func (s *realSession) EndSession(ctx context.Context)              { s.s.EndSession(ctx) }

@@ -129,7 +129,7 @@ func (p *StaticKMSProvider) RegisterKey(keyID string) error {
 
 // Layout: 12-byte nonce, then ciphertext and GCM tag.
 func (p *StaticKMSProvider) Wrap(ctx context.Context, keyID string, dek []byte) ([]byte, error) {
-	if err := ctx.Err(); err != nil {
+	if err := ctxErr(ctx); err != nil {
 		return nil, err
 	}
 	key, err := p.lookup(keyID)
@@ -151,7 +151,7 @@ func (p *StaticKMSProvider) Wrap(ctx context.Context, keyID string, dek []byte) 
 }
 
 func (p *StaticKMSProvider) Unwrap(ctx context.Context, keyID string, wrapped []byte) ([]byte, error) {
-	if err := ctx.Err(); err != nil {
+	if err := ctxErr(ctx); err != nil {
 		return nil, err
 	}
 	key, err := p.lookup(keyID)

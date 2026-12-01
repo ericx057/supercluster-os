@@ -80,12 +80,13 @@ func (m *MemoryStore) Put(_ context.Context, vr VersionedRuleset) (VersionedRule
 	if _, exists := e.versions[vr.Version]; exists {
 		return VersionedRuleset{}, core.New(core.INVALID_QUERY, "cleanse: store version already set")
 	}
-	e.versions[vr.Version] = vr
+	stored := cloneVersionedRuleset(vr)
+	e.versions[vr.Version] = stored
 	if vr.Version > e.latest {
 		e.latest = vr.Version
 	}
 	e.revoked = false
-	return vr, nil
+	return cloneVersionedRuleset(stored), nil
 }
 
 func (m *MemoryStore) Get(_ context.Context, tenant, name string) (VersionedRuleset, error) {
@@ -95,7 +96,7 @@ func (m *MemoryStore) Get(_ context.Context, tenant, name string) (VersionedRule
 	if e == nil || e.revoked {
 		return VersionedRuleset{}, core.New(core.SCHEMA_NOT_FOUND, "cleanse: ruleset not found")
 	}
-	return e.versions[e.latest], nil
+	return cloneVersionedRuleset(e.versions[e.latest]), nil
 }
 
 func (m *MemoryStore) GetVersion(_ context.Context, tenant, name string, v Version) (VersionedRuleset, error) {
@@ -109,7 +110,7 @@ func (m *MemoryStore) GetVersion(_ context.Context, tenant, name string, v Versi
 	if !ok {
 		return VersionedRuleset{}, core.New(core.SCHEMA_NOT_FOUND, "cleanse: ruleset version not found")
 	}
-	return vr, nil
+	return cloneVersionedRuleset(vr), nil
 }
 
 func (m *MemoryStore) List(_ context.Context, tenant string) ([]VersionedRuleset, error) {
@@ -123,12 +124,42 @@ func (m *MemoryStore) List(_ context.Context, tenant string) ([]VersionedRuleset
 		if tenant != "" && e.tenant != tenant {
 			continue
 		}
-		out = append(out, e.versions[e.latest])
+		out = append(out, cloneVersionedRuleset(e.versions[e.latest]))
 	}
 	sort.Slice(out, func(i, j int) bool {
+		if out[i].Tenant != out[j].Tenant {
+			return out[i].Tenant < out[j].Tenant
+		}
 		return out[i].Ruleset.Name < out[j].Ruleset.Name
 	})
 	return out, nil
+}
+
+func cloneVersionedRuleset(vr VersionedRuleset) VersionedRuleset {
+	cp := vr
+	if vr.Sig != nil {
+		cp.Sig = append([]byte(nil), vr.Sig...)
+	}
+	if vr.Ruleset.AvailableTo != nil {
+		cp.Ruleset.AvailableTo = append([]string(nil), vr.Ruleset.AvailableTo...)
+	}
+	if vr.Ruleset.Rules != nil {
+		cp.Ruleset.Rules = make([]Rule, len(vr.Ruleset.Rules))
+		for i, r := range vr.Ruleset.Rules {
+			rc := r
+			if r.Ops != nil {
+				rc.Ops = append([]string(nil), r.Ops...)
+			}
+			if r.Params != nil {
+				rc.Params = make(map[string]string, len(r.Params))
+				for k, v := range r.Params {
+					rc.Params[k] = v
+				}
+			}
+			cp.Ruleset.Rules[i] = rc
+		}
+	}
+	return cp
 }
 
 func (m *MemoryStore) Revoke(_ context.Context, tenant, name string) error {

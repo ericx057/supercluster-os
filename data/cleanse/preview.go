@@ -84,10 +84,14 @@ func preview(ctx context.Context, tenant string, rs Ruleset, src SampleSource, r
 			work[k] = v
 		}
 		rowQuarantined := false
+		touchedCols := map[string]bool{}
 		for _, cell := range compiled.ApplyRow(row) {
 			before := work[cell.Column]
 			stats := statsFor(cell.Column)
-			stats.distinctBefore[before] = true
+			if !touchedCols[cell.Column] {
+				stats.distinctBefore[row[cell.Column]] = true
+				touchedCols[cell.Column] = true
+			}
 			switch cell.Act {
 			case ActionChanged:
 				stats.changed++
@@ -96,11 +100,13 @@ func preview(ctx context.Context, tenant string, rs Ruleset, src SampleSource, r
 				stats.quarantined++
 				rowQuarantined = true
 			}
-			stats.distinctAfter[work[cell.Column]] = true
 			canShowRawValue := redact(cell.Column) == core.RedactionNone
 			if canShowRawValue && cell.Act == ActionChanged && len(stats.examples) < maxExamplesPerColumn {
 				stats.examples = append(stats.examples, Example{Before: before, After: cell.Out})
 			}
+		}
+		for col := range touchedCols {
+			statsFor(col).distinctAfter[work[col]] = true
 		}
 		if rowQuarantined {
 			quarantinedRows++

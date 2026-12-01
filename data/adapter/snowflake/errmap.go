@@ -26,10 +26,16 @@ func Translate(err error) error {
 	}
 	var se snowflakeError
 	if errors.As(err, &se) {
-		code := mapSnowflakeError(se.SnowflakeNumber(), se.SnowflakeSQLState())
-		return wrap(code, fmt.Sprintf("snowflake N=%d S=%s", se.SnowflakeNumber(), se.SnowflakeSQLState()), err)
+		return translateCodes(se.SnowflakeNumber(), se.SnowflakeSQLState(), err)
+	}
+	if number, sqlstate, ok := sdkErrorCodes(err); ok {
+		return translateCodes(number, sqlstate, err)
 	}
 	return wrap(core.INTERNAL_ERROR, "driver error", err)
+}
+
+func translateCodes(number int, sqlstate string, err error) error {
+	return wrap(mapSnowflakeError(number, sqlstate), fmt.Sprintf("snowflake N=%d S=%s", number, sqlstate), err)
 }
 
 // SQLSTATE is checked before Number.

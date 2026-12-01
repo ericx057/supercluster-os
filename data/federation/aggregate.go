@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
 	"github.com/ericx057/supercluster-dataplane/data/result"
@@ -361,6 +362,13 @@ func orderValue(g AggGroup, spec AggregateSpec) AggValue {
 func cmpAgg(a, b AggValue) int {
 	if isNumeric(a.Kind) && isNumeric(b.Kind) {
 		return numKeyOf(a).cmp(numKeyOf(b))
+	}
+	if a.Kind == AggTime && b.Kind == AggTime {
+		ta, errA := time.Parse(time.RFC3339Nano, a.Text)
+		tb, errB := time.Parse(time.RFC3339Nano, b.Text)
+		if errA == nil && errB == nil {
+			return ta.Compare(tb)
+		}
 	}
 	switch {
 	case a.Text < b.Text:

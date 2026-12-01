@@ -19,6 +19,8 @@ type Client interface {
 }
 
 type Session interface {
+	// Bind returns a ctx that routes driver operations through this session's transaction.
+	Bind(ctx context.Context) context.Context
 	StartTransaction(opts TransactionOptions) error
 	CommitTransaction(ctx context.Context) error
 	AbortTransaction(ctx context.Context) error

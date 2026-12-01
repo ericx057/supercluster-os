@@ -51,7 +51,15 @@ func (c *ResponseCap) Apply(resp *http.Response) (Body, error) {
 		if limit <= 0 {
 			limit = uncappedBufferLimit
 		}
-		buf := make([]byte, 0, max64(resp.ContentLength, minInitialBufferSize))
+		initCap := max64(resp.ContentLength, minInitialBufferSize)
+		if initCap > limit {
+			initCap = limit
+		}
+		const maxInitialPrealloc = 64 << 10
+		if initCap > maxInitialPrealloc {
+			initCap = maxInitialPrealloc
+		}
+		buf := make([]byte, 0, initCap)
 		r := io.LimitReader(resp.Body, limit+1)
 		var p [readChunkSize]byte
 		for {

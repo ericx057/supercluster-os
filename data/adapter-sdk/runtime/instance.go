@@ -97,7 +97,15 @@ func (inst *Instance) Invoke(ctx context.Context, req abi.Request) (*abi.Respons
 	}
 
 	deadline := inst.rt.opts.Budget.Deadline
-	invCtx, cancel := context.WithTimeout(ctx, deadline)
+	var (
+		invCtx context.Context
+		cancel context.CancelFunc
+	)
+	if deadline > 0 {
+		invCtx, cancel = context.WithTimeout(ctx, deadline)
+	} else {
+		invCtx, cancel = context.WithCancel(ctx)
+	}
 	defer cancel()
 
 	inst.invokeCancel.Store(&cancel)

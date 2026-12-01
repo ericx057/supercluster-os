@@ -4,9 +4,17 @@ import (
 	"context"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 func (a *GraphqlAdapter) Mutate(ctx context.Context, conn core.Connection, m core.Mutation) (core.Result, error) {
+	verb := policy.VerbWrite
+	if m.Verb == core.MutationVerbDelete {
+		verb = policy.VerbDelete
+	}
+	if gateErr := a.runGate(ctx, verb, m.Target); gateErr != nil {
+		return core.Result{}, gateErr
+	}
 	c, ok := conn.(*graphqlConnection)
 	if !ok {
 		return core.Result{}, core.New(core.INVALID_QUERY, "graphql_conn_invalid_type")

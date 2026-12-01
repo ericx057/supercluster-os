@@ -28,14 +28,12 @@ type DrainHandle struct {
 	sourceID string
 	version  string
 	done     atomic.Bool
-	wg       *sync.WaitGroup
-	active   *atomic.Int32
+	counter  *versionInflight
 }
 
 func (h *DrainHandle) Done() {
 	if h.done.CompareAndSwap(false, true) {
-		h.active.Add(-1)
-		h.wg.Done()
+		h.counter.dec()
 	}
 }
 
@@ -44,8 +42,41 @@ func (h *DrainHandle) Version() string {
 }
 
 type versionInflight struct {
-	active atomic.Int32
-	wg     sync.WaitGroup
+	mu     sync.Mutex
+	active int
+	done   chan struct{}
+}
+
+func newVersionInflight() *versionInflight {
+	return &versionInflight{
+		active: 1,
+		done:   make(chan struct{}),
+	}
+}
+
+func (v *versionInflight) tryInc() bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.active == 0 {
+		return false
+	}
+	v.active++
+	return true
+}
+
+func (v *versionInflight) dec() {
+	v.mu.Lock()
+	v.active--
+	if v.active == 0 {
+		close(v.done)
+	}
+	v.mu.Unlock()
+}
+
+func (v *versionInflight) count() int {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.active
 }
 
 type drainCoordinator struct {
@@ -75,18 +106,15 @@ func (c *drainCoordinator) Begin(sourceID, version string) *DrainHandle {
 	key := inflightKey(sourceID, version)
 	c.mu.Lock()
 	counter, ok := c.inflight[key]
-	if !ok {
-		counter = &versionInflight{}
+	if !ok || !counter.tryInc() {
+		counter = newVersionInflight()
 		c.inflight[key] = counter
 	}
-	counter.active.Add(1)
-	counter.wg.Add(1)
 	c.mu.Unlock()
 	return &DrainHandle{
 		sourceID: sourceID,
 		version:  version,
-		wg:       &counter.wg,
-		active:   &counter.active,
+		counter:  counter,
 	}
 }
 
@@ -111,29 +139,21 @@ func (c *drainCoordinator) Wait(
 	}
 
 	start := time.Now()
-	done := make(chan struct{})
-	go func() {
-		counter.wg.Wait()
-		close(done)
-	}()
-
 	timer := time.NewTimer(deadline)
 	defer timer.Stop()
 
 	select {
-	case <-done:
+	case <-counter.done:
 		c.mu.Lock()
-		if counter.active.Load() == 0 {
+		if c.inflight[key] == counter && counter.count() == 0 {
 			delete(c.inflight, key)
 		}
 		c.mu.Unlock()
 		return true, 0, time.Since(start)
 	case <-timer.C:
-		remaining := counter.active.Load()
-		return false, int(remaining), time.Since(start)
+		return false, counter.count(), time.Since(start)
 	case <-ctx.Done():
-		remaining := counter.active.Load()
-		return false, int(remaining), time.Since(start)
+		return false, counter.count(), time.Since(start)
 	}
 }
 

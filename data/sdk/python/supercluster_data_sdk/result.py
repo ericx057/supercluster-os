@@ -31,6 +31,30 @@ class ErrorCode(IntEnum):
     SAGA_COMPENSATED = 18
     QUARANTINED = 19
     FEATURE_DISABLED = 20
+    SOURCE_NOT_FOUND = 21
+    CONTEXT_CANCELED = 22
+    INIT_ERROR = 23
+    SIGNATURE_REJECTED = 24
+    PARTIAL_RESULT = 25
+    TEMPLATE_NOT_FOUND = 26
+    TEMPLATE_PARAM_INVALID = 27
+    TEMPLATE_APPROVAL_INVALID = 28
+    SAGA_LIMIT_EXCEEDED = 29
+    SAGA_COMPENSATION_FAILED = 30
+    SAGA_STUCK = 31
+    SAGA_STEP_FAILED = 32
+    SCHEMA_DRIFT_BLOCKED = 33
+    SCHEMA_QUARANTINED = 34
+    CLASSIFIER_DISABLED = 35
+    CLASSIFIER_TIMEOUT = 36
+    RESIDENCY_VIOLATION = 37
+    QUALITY_THRESHOLD_FAILED = 38
+    CLEANSE_RULE_INVALID = 39
+    CLEAN_JOB_HALTED = 40
+    CLEAN_JOB_STUCK = 41
+    CLEAN_CANARY_FAILED = 42
+    CLEAN_RECONCILE_FAILED = 43
+    CLEAN_ROLLBACK_FAILED = 44
     INTERNAL_ERROR = 99
 
 
@@ -80,14 +104,22 @@ def from_error(envelope: Optional[dict]) -> Optional[DataPlaneError]:
     if not isinstance(envelope, dict):
         return None
     code = envelope.get("code")
-    if not isinstance(code, int):
+    if isinstance(code, bool) or not isinstance(code, int):
         return None
     message = str(envelope.get("message") or "")
     if code == ErrorCode.RESULT_TOO_LARGE:
         return ResultTooLarge(message, str(envelope.get("continuation") or ""))
     if code == ErrorCode.RATE_LIMITED:
-        retry = envelope.get("retry_after_ms") or 0
-        return RateLimited(message, int(retry))
+        raw_retry = envelope.get("retry_after_ms")
+        retry = 0
+        if not isinstance(raw_retry, bool) and isinstance(raw_retry, (int, float)):
+            retry = int(raw_retry)
+        elif isinstance(raw_retry, str):
+            try:
+                retry = int(raw_retry)
+            except ValueError:
+                retry = 0
+        return RateLimited(message, retry)
     if code == ErrorCode.QUARANTINED:
         return Quarantined(message)
     return None

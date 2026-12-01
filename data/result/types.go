@@ -151,22 +151,22 @@ const (
 
 func (c LimitsConfig) WithDefaults() LimitsConfig {
 	out := c
-	if out.MaxBytes == 0 {
+	if out.MaxBytes <= 0 {
 		out.MaxBytes = defaultMaxBytes
 	}
-	if out.MaxRows == 0 {
+	if out.MaxRows <= 0 {
 		out.MaxRows = defaultMaxRows
 	}
-	if out.StreamMaxBytes == 0 {
+	if out.StreamMaxBytes <= 0 {
 		out.StreamMaxBytes = defaultStreamMaxBytes
 	}
-	if out.StreamMaxDuration == 0 {
+	if out.StreamMaxDuration <= 0 {
 		out.StreamMaxDuration = defaultStreamMaxDuration
 	}
-	if out.StreamIdleTimeout == 0 {
+	if out.StreamIdleTimeout <= 0 {
 		out.StreamIdleTimeout = defaultStreamIdleTimeout
 	}
-	if out.MaxConcurrentStreams == 0 {
+	if out.MaxConcurrentStreams <= 0 {
 		out.MaxConcurrentStreams = defaultMaxConcurrentStreams
 	}
 	return out

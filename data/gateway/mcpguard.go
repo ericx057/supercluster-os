@@ -188,7 +188,11 @@ type boundedWriter struct {
 }
 
 func (b *boundedWriter) Header() http.Header { return b.header }
-func (b *boundedWriter) WriteHeader(s int)   { b.status = s }
+func (b *boundedWriter) WriteHeader(s int) {
+	if b.status == 0 {
+		b.status = s
+	}
+}
 func (b *boundedWriter) Write(p []byte) (int, error) {
 	if b.overflow || b.buf.Len()+len(p) > mcpMaxResponseBytes {
 		b.overflow = true

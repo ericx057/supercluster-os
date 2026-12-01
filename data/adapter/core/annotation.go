@@ -3,6 +3,7 @@ package core
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 )
@@ -141,7 +142,7 @@ func (a *Annotation) Validate() error {
 			return fmt.Errorf("annotation: tag[%d] is empty or whitespace-only: %w", i, errEmptyTag)
 		}
 	}
-	if a.SuggestedConfidence < 0.0 || a.SuggestedConfidence > 1.0 {
+	if math.IsNaN(a.SuggestedConfidence) || a.SuggestedConfidence < 0.0 || a.SuggestedConfidence > 1.0 {
 		return fmt.Errorf("annotation: suggested_confidence %v outside [0.0, 1.0]: %w", a.SuggestedConfidence, errConfidenceRange)
 	}
 	return nil

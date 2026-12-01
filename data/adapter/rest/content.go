@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"net/url"
 	"sort"
+
+	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
 )
 
 type Codec interface {
@@ -58,6 +60,9 @@ func (xmlCodec) Encode(v any) ([]byte, error) {
 		var b []byte
 		b = append(b, "<root>"...)
 		for _, k := range keys {
+			if !validXMLName(k) {
+				return nil, core.New(core.INVALID_QUERY, "rest_xml_invalid_element_name")
+			}
 			out, err := xml.Marshal(pair{XMLName: xml.Name{Local: k}, Value: m[k]})
 			if err != nil {
 				return nil, err
@@ -68,6 +73,24 @@ func (xmlCodec) Encode(v any) ([]byte, error) {
 		return b, nil
 	}
 	return xml.Marshal(v)
+}
+
+func validXMLName(s string) bool {
+	if len(s) == 0 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		isAlpha := (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_'
+		isDigit := c >= '0' && c <= '9'
+		if i == 0 && !isAlpha {
+			return false
+		}
+		if i > 0 && !isAlpha && !isDigit && c != '-' && c != '.' {
+			return false
+		}
+	}
+	return true
 }
 
 func (xmlCodec) Decode(raw []byte, v any) error {

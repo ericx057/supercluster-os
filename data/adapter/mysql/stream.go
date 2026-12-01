@@ -7,11 +7,15 @@ import (
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 const streamChannelBuffer = 16
 
 func (a *MySQLAdapter) Stream(ctx context.Context, conn core.Connection, q core.Query) (core.ResultStream, error) {
+	if allow, gateErr := a.runGate(ctx, policy.VerbRead, q.Target); !allow {
+		return nil, gateErr
+	}
 	if err := a.admission.Acquire(ctx); err != nil {
 		return nil, err
 	}

@@ -5,9 +5,17 @@ import (
 	"strconv"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 func (a *MongoDBAdapter) Mutate(ctx context.Context, conn core.Connection, m core.Mutation) (core.Result, error) {
+	verb := policy.VerbWrite
+	if m.Verb == core.MutationVerbDelete {
+		verb = policy.VerbDelete
+	}
+	if allow, _, gateErr := a.runGate(ctx, verb, m.Target, nil, policy.FilterKeys(m.Conditions.Root)); !allow {
+		return core.Result{}, gateErr
+	}
 	if tc, ok := conn.(*mongoTxnConnection); ok {
 		if tc.readOnly {
 			return core.Result{}, core.New(
@@ -23,6 +31,9 @@ func (a *MongoDBAdapter) Mutate(ctx context.Context, conn core.Connection, m cor
 	}
 	if mc.closed.Load() {
 		return core.Result{}, core.New(core.SOURCE_UNAVAILABLE, "connection_closed")
+	}
+	if mc.cfg.ReadOnly {
+		return core.Result{}, core.New(core.PERMISSION_DENIED, "mutate_denied_read_only")
 	}
 	if m.Target == "" {
 		return core.Result{}, core.New(core.INVALID_QUERY, "mutate_target_empty")

@@ -42,15 +42,16 @@ func (a *MongoDBAdapter) Transaction(ctx context.Context, conn core.Connection, 
 	}
 
 	txnConn := &mongoTxnConnection{base: mc, readOnly: txnOpts.ReadOnly}
+	txCtx := session.Bind(ctx)
 
-	closureErr := fn(ctx, txnConn)
+	closureErr := fn(txCtx, txnConn)
 	if closureErr != nil {
-		if abortErr := session.AbortTransaction(ctx); abortErr != nil {
+		if abortErr := session.AbortTransaction(txCtx); abortErr != nil {
 			return fmt.Errorf("%w (abort: %v)", closureErr, abortErr)
 		}
 		return closureErr
 	}
-	if commitErr := session.CommitTransaction(ctx); commitErr != nil {
+	if commitErr := session.CommitTransaction(txCtx); commitErr != nil {
 		return a.errs.Wrap(commitErr)
 	}
 	return nil

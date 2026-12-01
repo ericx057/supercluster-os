@@ -108,3 +108,19 @@ func TestMongoDBAdapter_Transaction_WrongConnectionType_InternalError(t *testing
 		t.Errorf("want INTERNAL_ERROR, got %v", err)
 	}
 }
+
+func TestMongoDBAdapter_Transaction_ClosureCtxCarriesSession(t *testing.T) {
+	t.Parallel()
+	fx := newQueryFixture(t)
+	var bound any
+	err := fx.adapter.Transaction(context.Background(), fx.conn, func(ctx context.Context, _ core.Connection) error {
+		bound = ctx.Value(fakeSessionKey{})
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("Transaction: %v", err)
+	}
+	if _, ok := bound.(*fakeSession); !ok {
+		t.Fatal("closure ctx must carry the transaction session, or its ops run outside the transaction")
+	}
+}

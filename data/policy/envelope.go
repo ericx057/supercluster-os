@@ -115,6 +115,11 @@ func validateYAMLBounds(n *yaml.Node) error {
 		if count > MaxBundleNodes {
 			return fmt.Errorf("%w: %d nodes", ErrBundleStructureLimit, count)
 		}
+		if node.Kind == yaml.AliasNode && node.Alias != nil {
+			if err := walk(node.Alias, depth+1); err != nil {
+				return err
+			}
+		}
 		for _, c := range node.Content {
 			if err := walk(c, depth+1); err != nil {
 				return err
@@ -195,6 +200,14 @@ func ParseAndVerify(canonical []byte, signature []byte, keyID, tenant, role, ver
 	}
 	if !ed25519.Verify(pub, canonical, signature) {
 		return nil, ErrSignatureInvalid
+	}
+
+	var root yaml.Node
+	if err := yaml.Unmarshal(canonical, &root); err != nil {
+		return nil, fmt.Errorf("policy: ParseAndVerify parse: %w", err)
+	}
+	if err := validateYAMLBounds(&root); err != nil {
+		return nil, err
 	}
 
 	pol, err := Parse(canonical)

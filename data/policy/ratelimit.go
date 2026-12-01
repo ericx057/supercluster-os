@@ -1,6 +1,8 @@
 package policy
 
 import (
+	"fmt"
+	"math"
 	"sync"
 	"time"
 )
@@ -115,7 +117,13 @@ func (b *bucket) peekAvailable(required float64, now time.Time) (bool, time.Dura
 	}
 	deficit := required - b.tokens
 	waitSecs := deficit / b.refillRate
-	wait := time.Duration(waitSecs * float64(time.Second))
+	waitNanos := waitSecs * float64(time.Second)
+	var wait time.Duration
+	if waitNanos >= float64(math.MaxInt64) {
+		wait = time.Duration(math.MaxInt64)
+	} else {
+		wait = time.Duration(waitNanos)
+	}
 	if wait <= 0 {
 		wait = time.Nanosecond
 	}
@@ -133,7 +141,7 @@ func (l *limiterImpl) Reserve(tenant, role string, op Operation, resolved Resolv
 	if limits == nil {
 		return true, 0
 	}
-	set := l.loadOrStoreSet(tenant + "|" + role)
+	set := l.loadOrStoreSet(fmt.Sprintf("%d:%s|%d:%s", len(tenant), tenant, len(role), role))
 	now := l.clock.Now()
 
 	switch op.Verb {

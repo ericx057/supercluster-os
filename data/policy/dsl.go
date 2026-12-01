@@ -216,6 +216,9 @@ func (r *OperationRule) UnmarshalYAML(value *yaml.Node) error {
 		return fmt.Errorf("grant_id and grant_expires_at must be set together (line %d): "+
 			"a grant rule with no expiry never lapses", value.Line)
 	}
+	if r.GrantAgentID != "" && r.GrantID == "" {
+		return fmt.Errorf("grant_agent_id requires grant_id and grant_expires_at (line %d)", value.Line)
+	}
 
 	tablesPresent := raw.Tables.Kind != 0
 	if tablesPresent {

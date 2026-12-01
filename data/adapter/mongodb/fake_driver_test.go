@@ -101,6 +101,12 @@ func (s *fakeSession) AbortTransaction(_ context.Context) error {
 }
 func (s *fakeSession) EndSession(_ context.Context) {}
 
+type fakeSessionKey struct{}
+
+func (s *fakeSession) Bind(ctx context.Context) context.Context {
+	return context.WithValue(ctx, fakeSessionKey{}, s)
+}
+
 type fakeDatabase struct {
 	name               string
 	mu                 sync.Mutex

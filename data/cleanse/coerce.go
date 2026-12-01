@@ -1,6 +1,7 @@
 package cleanse
 
 import (
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -38,7 +39,7 @@ func (c coerceTransform) Apply(row Row, column string) (string, Action, error) {
 		return out, changedAction(in, out), nil
 	case "float", "number":
 		v, err := strconv.ParseFloat(trimmed, 64)
-		if err != nil {
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
 			return in, ActionQuarantine, nil
 		}
 		out := strconv.FormatFloat(v, 'g', -1, 64)

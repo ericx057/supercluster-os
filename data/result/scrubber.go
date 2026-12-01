@@ -144,6 +144,9 @@ func (s *Scrubber) scrubColumn(ctx context.Context, col Column, patterns []Patte
 	if !hit {
 		return col, false, nil
 	}
+	if col.Kind == KindBytes {
+		return Column{Name: col.Name, Kind: KindBytes, Value: Value{BytesVal: []byte(out)}}, true, nil
+	}
 	return Column{Name: col.Name, Kind: KindString, Value: Value{StringVal: out}}, true, nil
 }
 
@@ -195,7 +198,7 @@ func scrubOnePattern(ctx context.Context, in string, p Pattern) (string, bool, e
 func trimmedValidEnd(match string, validate func(string) bool) (int, bool) {
 	end := len(match)
 	for i := 0; i < maxVetoRetries; i++ {
-		sep := strings.LastIndexByte(match[:end], ' ')
+		sep := strings.LastIndexAny(match[:end], " -")
 		if sep <= 0 {
 			return 0, false
 		}

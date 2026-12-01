@@ -20,6 +20,9 @@ func AssertActiveBundles(svc *Service, tenant string) error {
 // WaitForActiveBundles polls AssertActiveBundles every interval until timeout,
 // because some activation paths are asynchronous.
 func WaitForActiveBundles(svc *Service, tenant string, timeout, interval time.Duration) error {
+	if interval <= 0 {
+		interval = 10 * time.Millisecond
+	}
 	deadline := time.Now().Add(timeout)
 	for {
 		err := AssertActiveBundles(svc, tenant)

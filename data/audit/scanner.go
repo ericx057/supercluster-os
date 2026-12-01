@@ -181,8 +181,25 @@ func luhn(s string) bool {
 	return sum%10 == 0
 }
 
+func isValidHashedValue(s string) bool {
+	if !strings.HasPrefix(s, hashedValuePrefix) {
+		return false
+	}
+	hexPart := s[len(hashedValuePrefix):]
+	if len(hexPart) != 64 {
+		return false
+	}
+	for i := 0; i < len(hexPart); i++ {
+		c := hexPart[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return false
+		}
+	}
+	return true
+}
+
 func checkString(s, path string) error {
-	if strings.HasPrefix(s, hashedValuePrefix) {
+	if isValidHashedValue(s) {
 		return nil
 	}
 	for _, rule := range stringRules {

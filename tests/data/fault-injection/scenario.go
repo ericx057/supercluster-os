@@ -105,8 +105,8 @@ func convertStep(s yamlStep) (Step, error) {
 	if s.DelayMs < 0 {
 		return Step{}, fmt.Errorf("faultinjection: delay_ms = %d, want >= 0", s.DelayMs)
 	}
-	if s.Times == 0 {
-		return Step{}, fmt.Errorf("faultinjection: times = 0, want positive integer or -1")
+	if s.Times == 0 || s.Times < unboundedTimes {
+		return Step{}, fmt.Errorf("faultinjection: times = %d, want positive integer or -1", s.Times)
 	}
 	code := core.OK
 	if s.ErrorCode != "" {
@@ -144,8 +144,8 @@ func ApplyScenario(h *Harness, s Scenario) error {
 	for i, step := range s.Steps {
 		// Scenarios can be built without LoadScenario, so re-check here rather than hit
 		// the Register panic.
-		if step.Times == 0 {
-			return fmt.Errorf("faultinjection: step %d: times = 0, want positive integer or -1", i)
+		if step.Times == 0 || step.Times < unboundedTimes {
+			return fmt.Errorf("faultinjection: step %d: times = %d, want positive integer or -1", i, step.Times)
 		}
 		h.Register(step.Seam, step.toInjector())
 	}

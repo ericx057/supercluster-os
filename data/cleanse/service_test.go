@@ -27,7 +27,7 @@ func buildService(t *testing.T, gate PreviewGate, src SampleSource) (*Service, s
 	validator, _ := NewValidator(newFakeSchema(), NewReferenceRegistry())
 	svc, err := NewService(ServiceConfig{
 		Validator: validator, Approvals: approvals, Store: NewMemoryStore(),
-		PreviewGate: gate, Sample: src, References: NewReferenceRegistry(),
+		PreviewGate: gate, Sample: src, References: NewReferenceRegistry(), Residency: testResidency, CallerRegion: testRegion,
 		Redaction: func(string) core.RedactionRule { return core.RedactionNone },
 		Clock:     func() time.Time { return fixedClock() },
 	})
@@ -43,7 +43,7 @@ func publishOne(t *testing.T, svc *Service, keyID signature.KeyID, priv ed25519.
 		Name: "r", Target: Target{Source: "crm", Object: "contacts"},
 		Rules: []Rule{{ID: "1", Column: "email", Type: RuleTypeNormalize, Ops: []string{"trim", "lowercase"}}},
 	}
-	canon, _ := Canonicalise(rs)
+	canon, _ := Canonicalise("t1", 1, rs)
 	app := Approval{Signature: signature.Signature{KeyID: keyID, Sig: ed25519.Sign(priv, canon)}, Canonical: canon}
 	if _, err := svc.Publish(context.Background(), PublishRequest{
 		Tenant: "t1", OperatorID: "op-1", Version: 1, Ruleset: rs, Approval: app,
@@ -82,7 +82,7 @@ func TestServicePublishRejectsBadApproval(t *testing.T) {
 		Name: "r", Target: Target{Source: "crm", Object: "contacts"},
 		Rules: []Rule{{ID: "1", Column: "email", Type: RuleTypeNormalize, Ops: []string{"trim"}}},
 	}
-	canon, _ := Canonicalise(rs)
+	canon, _ := Canonicalise("t1", 1, rs)
 	_, rogue, _ := ed25519.GenerateKey(nil)
 	app := Approval{Signature: signature.Signature{KeyID: "ghost", Sig: ed25519.Sign(rogue, canon)}, Canonical: canon}
 	_, err := svc.Publish(context.Background(), PublishRequest{Tenant: "t1", OperatorID: "op-1", Version: 1, Ruleset: rs, Approval: app})
@@ -162,7 +162,7 @@ func TestServiceNewServiceClockDefault(t *testing.T) {
 	validator, _ := NewValidator(newFakeSchema(), NewReferenceRegistry())
 	approvals, _ := NewApprovalGate(signature.NewKeyRing())
 	svc, err := NewService(ServiceConfig{
-		Validator: validator, Approvals: approvals, Store: NewMemoryStore(), References: NewReferenceRegistry(),
+		Validator: validator, Approvals: approvals, Store: NewMemoryStore(), References: NewReferenceRegistry(), Residency: testResidency, CallerRegion: testRegion,
 	})
 	if err != nil {
 		t.Fatalf("NewService without Clock: %v", err)
@@ -217,7 +217,7 @@ func TestServicePreviewNilGate(t *testing.T) {
 	validator, _ := NewValidator(newFakeSchema(), NewReferenceRegistry())
 	approvals, _ := NewApprovalGate(signature.NewKeyRing())
 	svc, err := NewService(ServiceConfig{
-		Validator: validator, Approvals: approvals, Store: NewMemoryStore(), References: NewReferenceRegistry(),
+		Validator: validator, Approvals: approvals, Store: NewMemoryStore(), References: NewReferenceRegistry(), Residency: testResidency, CallerRegion: testRegion,
 		Sample: fakeSample{rows: []Row{{"email": "a@b.com"}}},
 	})
 	if err != nil {
@@ -241,7 +241,7 @@ func TestServicePreviewNilSample(t *testing.T) {
 	approvals, _ := NewApprovalGate(signature.NewKeyRing())
 	svc, err := NewService(ServiceConfig{
 		Validator: validator, Approvals: approvals, Store: NewMemoryStore(),
-		PreviewGate: allowGate{}, References: NewReferenceRegistry(),
+		PreviewGate: allowGate{}, References: NewReferenceRegistry(), Residency: testResidency, CallerRegion: testRegion,
 	})
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
@@ -255,5 +255,18 @@ func TestServicePreviewNilSample(t *testing.T) {
 	})
 	if _, err := svc.Preview(context.Background(), PreviewRequest{Tenant: "t1", OperatorID: "op-1", Name: "r"}); err == nil {
 		t.Error("nil Sample must fail the preview")
+	}
+}
+
+func TestNewServiceRequiresResidency(t *testing.T) {
+	validator, _ := NewValidator(newFakeSchema(), NewReferenceRegistry())
+	approvals, _ := NewApprovalGate(signature.NewKeyRing())
+	cfg := ServiceConfig{Validator: validator, Approvals: approvals, Store: NewMemoryStore(), References: NewReferenceRegistry()}
+	if _, err := NewService(cfg); err == nil {
+		t.Error("missing residency resolver must be rejected")
+	}
+	cfg.Residency = testResidency
+	if _, err := NewService(cfg); err == nil {
+		t.Error("empty caller region must be rejected")
 	}
 }

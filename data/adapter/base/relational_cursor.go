@@ -2,6 +2,7 @@ package base
 
 import (
 	"context"
+	"errors"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
 )
@@ -44,7 +45,9 @@ func StreamFromCursor(ctx context.Context, cursor RelationalCursor, opts StreamO
 		defer cursor.Close()
 
 		for cursor.Next(ctx) {
-			row := cursor.Row()
+			src := cursor.Row()
+			row := make([]any, len(src))
+			copy(row, src)
 			select {
 			case out <- row:
 			case <-ctx.Done():
@@ -52,13 +55,17 @@ func StreamFromCursor(ctx context.Context, cursor RelationalCursor, opts StreamO
 				return
 			}
 		}
-		// ctx wins so callers can tell a timeout from a driver error.
 		if err := ctx.Err(); err != nil {
 			errCh <- core.Wrap(core.QUERY_TIMEOUT, err)
 			return
 		}
 		if err := cursor.Err(); err != nil {
-			errCh <- core.Wrap(core.INTERNAL_ERROR, err)
+			var ce *core.Error
+			if errors.As(err, &ce) {
+				errCh <- ce
+			} else {
+				errCh <- core.Wrap(core.INTERNAL_ERROR, err)
+			}
 			return
 		}
 		errCh <- nil

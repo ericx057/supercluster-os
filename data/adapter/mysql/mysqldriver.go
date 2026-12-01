@@ -27,7 +27,8 @@ const pinnedTLSConfigPrefix = "mysql-pinned-"
 var pinSeq atomic.Uint64
 
 type mysqlDriver struct {
-	db *sql.DB
+	db      *sql.DB
+	tlsName string
 }
 
 func NewMySQLDriver(ctx context.Context, cfg MyConfig) (Driver, error) {
@@ -36,13 +37,13 @@ func NewMySQLDriver(ctx context.Context, cfg MyConfig) (Driver, error) {
 		return nil, err
 	}
 
-	// The driver takes TLS configs only by registered name, from one process-global registry.
+	var tlsName string
 	if cfg.PinnedServerCertSHA256 != "" {
-		tlsName := fmt.Sprintf("%s%d", pinnedTLSConfigPrefix, pinSeq.Add(1))
+		tlsName = fmt.Sprintf("%s%d", pinnedTLSConfigPrefix, pinSeq.Add(1))
 		pin := cfg.PinnedServerCertSHA256
 		tlsCfg := &tls.Config{
+			MinVersion:         tls.VersionTLS12,
 			InsecureSkipVerify: true, //nolint:gosec // leaf-hash verified below
-			// VerifyConnection, unlike VerifyPeerCertificate, also runs on resumed sessions.
 			VerifyConnection: func(cs tls.ConnectionState) error {
 				if len(cs.PeerCertificates) == 0 {
 					return fmt.Errorf("mysqldriver: no server cert presented for pinning")
@@ -56,17 +57,23 @@ func NewMySQLDriver(ctx context.Context, cfg MyConfig) (Driver, error) {
 		mc.TLSConfig = tlsName
 	}
 
-	// A connector, not a DSN, so the host's dial guard can ride along.
 	mc.DialFunc = cfg.DialFunc
 	connector, err := gomysql.NewConnector(mc)
 	if err != nil {
+		if tlsName != "" {
+			gomysql.DeregisterTLSConfig(tlsName)
+		}
 		return nil, fmt.Errorf("mysqldriver: connector: %w", err)
 	}
 	db := sql.OpenDB(connector)
 
 	if cfg.PoolSize > 0 {
 		db.SetMaxOpenConns(cfg.PoolSize)
-		db.SetMaxIdleConns(cfg.PoolSize)
+		idle := cfg.PoolSize
+		if cfg.MaxIdleConns > 0 && cfg.MaxIdleConns < idle {
+			idle = cfg.MaxIdleConns
+		}
+		db.SetMaxIdleConns(idle)
 	}
 	if cfg.MaxLifetime > 0 {
 		db.SetConnMaxLifetime(cfg.MaxLifetime)
@@ -77,10 +84,13 @@ func NewMySQLDriver(ctx context.Context, cfg MyConfig) (Driver, error) {
 
 	if err := db.PingContext(ctx); err != nil {
 		_ = db.Close()
+		if tlsName != "" {
+			gomysql.DeregisterTLSConfig(tlsName)
+		}
 		return nil, fmt.Errorf("mysqldriver: initial ping: %w", err)
 	}
 
-	return &mysqlDriver{db: db}, nil
+	return &mysqlDriver{db: db, tlsName: tlsName}, nil
 }
 
 func buildMysqlConfig(cfg MyConfig) (*gomysql.Config, error) {
@@ -116,13 +126,14 @@ func buildMysqlConfig(cfg MyConfig) (*gomysql.Config, error) {
 }
 
 func (d *mysqlDriver) Open(_ context.Context, _ MyConfig) (Pool, error) {
-	return &mysqlPool{db: d.db}, nil
+	return &mysqlPool{db: d.db, tlsName: d.tlsName}, nil
 }
 
 func (d *mysqlDriver) Tag() string { return "go-sql-driver/mysql" }
 
 type mysqlPool struct {
-	db *sql.DB
+	db      *sql.DB
+	tlsName string
 }
 
 func (p *mysqlPool) Acquire(ctx context.Context) (Conn, error) {
@@ -149,7 +160,11 @@ func (p *mysqlPool) Stat() PoolStat {
 }
 
 func (p *mysqlPool) Close(_ context.Context) error {
-	return p.db.Close()
+	err := p.db.Close()
+	if p.tlsName != "" {
+		gomysql.DeregisterTLSConfig(p.tlsName)
+	}
+	return err
 }
 
 type mysqlConn struct {

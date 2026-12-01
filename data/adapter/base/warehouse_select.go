@@ -154,6 +154,9 @@ func (d WarehouseDialect) node(n core.FilterNode) (string, []any, error) {
 		return "", nil, core.New(core.INVALID_QUERY, "comparison_missing_value")
 	}
 	if n.Op == core.FilterOpRegex {
+		if d.Regex == nil {
+			return "", nil, core.New(core.FEATURE_DISABLED, "regex_not_supported")
+		}
 		return d.Regex(f), vals[:1], nil
 	}
 	op, ok := warehouseCmpOps[n.Op]

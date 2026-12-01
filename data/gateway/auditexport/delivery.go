@@ -120,6 +120,7 @@ func (s *Store) reserve(ctx context.Context, sk Sink, p pendingBatch, stateRev i
 		for i := 0; i < p.Chunks; i++ {
 			end := min((i+1)*pendingChunkSize, len(ciphertext))
 			if _, err := s.cli.Put(ctx, s.chunkKey(sk, p, i), string(ciphertext[i*pendingChunkSize:end])); err != nil {
+				_, _ = s.cli.Delete(context.WithoutCancel(ctx), s.chunkPrefix(sk, p), clientv3.WithPrefix())
 				return p, 0, err
 			}
 		}
@@ -128,6 +129,9 @@ func (s *Store) reserve(ctx context.Context, sk Sink, p pendingBatch, stateRev i
 	}
 	manifestJSON, err := json.Marshal(manifest)
 	if err != nil {
+		if p.Chunks > 0 {
+			_, _ = s.cli.Delete(context.WithoutCancel(ctx), s.chunkPrefix(sk, p), clientv3.WithPrefix())
+		}
 		return p, 0, err
 	}
 	pendingKey := s.deliveryKey(sk, "pending")
@@ -141,9 +145,15 @@ func (s *Store) reserve(ctx context.Context, sk Sink, p pendingBatch, stateRev i
 	}
 	txn, err := s.cli.Txn(ctx).If(checks...).Then(clientv3.OpPut(pendingKey, string(manifestJSON))).Commit()
 	if err != nil {
+		if p.Chunks > 0 {
+			_, _ = s.cli.Delete(context.WithoutCancel(ctx), s.chunkPrefix(sk, p), clientv3.WithPrefix())
+		}
 		return p, 0, err
 	}
 	if !txn.Succeeded {
+		if p.Chunks > 0 {
+			_, _ = s.cli.Delete(context.WithoutCancel(ctx), s.chunkPrefix(sk, p), clientv3.WithPrefix())
+		}
 		return p, 0, fmt.Errorf("auditexport: state or pending batch changed")
 	}
 	return p, txn.Header.Revision, nil

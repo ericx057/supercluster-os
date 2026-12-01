@@ -57,11 +57,24 @@ func (p *RetryPolicy) Do(ctx context.Context, req *http.Request, doFn DoFunc) (*
 
 	for attempt := 1; attempt <= p.opts.MaxAttempts; attempt++ {
 		if err := ctx.Err(); err != nil {
+			if lastResp != nil && lastResp.Body != nil {
+				_ = lastResp.Body.Close()
+			}
 			return nil, err
 		}
 		allowed, isProbe := p.breaker.allow()
 		if !allowed {
+			if lastResp != nil && lastResp.Body != nil {
+				_ = lastResp.Body.Close()
+			}
 			return nil, errors.New("http_retry_breaker_open")
+		}
+		if attempt > 1 && req.GetBody != nil {
+			body, berr := req.GetBody()
+			if berr != nil {
+				return nil, fmt.Errorf("http_retry_rewind_body: %w", berr)
+			}
+			req.Body = body
 		}
 
 		resp, err := doFn(req)
@@ -79,7 +92,6 @@ func (p *RetryPolicy) Do(ctx context.Context, req *http.Request, doFn DoFunc) (*
 				p.breaker.recordSuccess(isProbe)
 				return resp, nil
 			default:
-				// 4xx other than 429 reached the server, so it is not retried.
 				p.breaker.recordSuccess(isProbe)
 				return resp, nil
 			}
@@ -90,7 +102,13 @@ func (p *RetryPolicy) Do(ctx context.Context, req *http.Request, doFn DoFunc) (*
 			break
 		}
 		if err := sleepBackoff(ctx, p.opts.BaseDelay, p.opts.MaxDelay, attempt, resp); err != nil {
+			if resp != nil && resp.Body != nil {
+				_ = resp.Body.Close()
+			}
 			return nil, err
+		}
+		if resp != nil && resp.Body != nil {
+			_ = resp.Body.Close()
 		}
 	}
 

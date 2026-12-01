@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -146,14 +147,20 @@ func (s *zendeskSource) Pull(ctx context.Context, cursor string) ([]ingest.Recor
 			fmt.Sprintf("zendesk_incremental_status_%d", resp.StatusCode))
 	}
 	var out incrementalResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&out); err != nil {
 		return nil, "", fmt.Errorf("zendesk decode incremental tickets: %w", err)
 	}
 	recs := make([]ingest.Record, 0, len(out.Tickets))
 	for _, tkt := range out.Tickets {
 		recs = append(recs, ticketToRecord(tkt))
 	}
-	return recs, strconv.FormatInt(out.EndTime, 10), nil
+	nextCursor := cursor
+	if out.EndTime > 0 {
+		nextCursor = strconv.FormatInt(out.EndTime, 10)
+	} else if nextCursor == "" {
+		nextCursor = "0"
+	}
+	return recs, nextCursor, nil
 }
 
 // Gate returns a typed *core.Error; checking it explicitly avoids boxing nil into a non-nil error.

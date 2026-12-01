@@ -6,6 +6,7 @@ import (
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 func isolationSQL(iso base.IsolationLevel) string {
@@ -24,6 +25,9 @@ func isolationSQL(iso base.IsolationLevel) string {
 }
 
 func (a *PostgresAdapter) Transaction(ctx context.Context, conn core.Connection, fn core.TxnFunc) error {
+	if allow, _, gateErr := a.runGate(ctx, policy.VerbWrite, "", "", nil, nil, 0, 0); !allow {
+		return gateErr
+	}
 	if a.admission != nil {
 		if err := a.admission.Acquire(ctx); err != nil {
 			return err

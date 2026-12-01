@@ -22,11 +22,14 @@ type ResidencyPin interface {
 }
 
 func checkResidency(pin ResidencyPin, req ReadRequest) error {
+	if req.Region == "" {
+		return core.New(core.RESIDENCY_VIOLATION, "quality: caller region required")
+	}
 	region, ok := pin.Region(req.SourceID)
 	if !ok {
 		return core.New(core.RESIDENCY_VIOLATION, "quality: source region unknown")
 	}
-	if req.Region != "" && req.Region != region {
+	if req.Region != region {
 		return core.New(core.RESIDENCY_VIOLATION, "quality: cross-residency profile denied")
 	}
 	return nil

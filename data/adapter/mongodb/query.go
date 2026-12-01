@@ -49,6 +49,21 @@ func (a *MongoDBAdapter) Query(ctx context.Context, conn core.Connection, q core
 	}
 	filter = guardArrayFields(filter, directives.RowFilter)
 
+	for _, f := range q.Projection {
+		if f != "" {
+			if err := validateField(f); err != nil {
+				return core.Result{}, err
+			}
+		}
+	}
+	for _, s := range q.OrderBy {
+		if s.Field != "" {
+			if err := validateField(s.Field); err != nil {
+				return core.Result{}, err
+			}
+		}
+	}
+
 	opts := FindOptions{
 		Projection: projection,
 		Sort:       sortForQuery(q.OrderBy),

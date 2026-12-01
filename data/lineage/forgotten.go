@@ -46,15 +46,23 @@ func (f *ForgottenWalker) Candidates(ctx context.Context, tenant string,
 	}
 
 	acc := newForgottenAccumulator(tenant)
+	var boundsErr error
 	for _, seed := range seeds {
 		if err := ctx.Err(); err != nil {
 			return acc.build(), err
 		}
 		if err := f.processSeed(ctx, tenant, seed, opts, acc); err != nil {
+			if isWalkBoundsError(err) {
+				acc.truncated = true
+				if boundsErr == nil {
+					boundsErr = err
+				}
+				continue
+			}
 			return acc.build(), err
 		}
 	}
-	return acc.build(), nil
+	return acc.build(), boundsErr
 }
 
 func (f *ForgottenWalker) processSeed(ctx context.Context, tenant string,
@@ -74,6 +82,7 @@ func (f *ForgottenWalker) processRowHashSeed(ctx context.Context, tenant,
 	if err != nil {
 		return fmt.Errorf("forgotten: %w", err)
 	}
+	var boundsErr error
 	for _, rec := range records {
 		acc.add(rec, reason)
 		res, walkErr := f.walker.Walk(ctx, tenant, rec.MutationResultID,
@@ -85,10 +94,17 @@ func (f *ForgottenWalker) processRowHashSeed(ctx context.Context, tenant,
 			acc.truncated = true
 		}
 		if walkErr != nil {
+			if isWalkBoundsError(walkErr) {
+				acc.truncated = true
+				if boundsErr == nil {
+					boundsErr = fmt.Errorf("forgotten: %w", walkErr)
+				}
+				continue
+			}
 			return fmt.Errorf("forgotten: %w", walkErr)
 		}
 	}
-	return nil
+	return boundsErr
 }
 
 func (f *ForgottenWalker) processResultIDSeed(ctx context.Context, tenant string,

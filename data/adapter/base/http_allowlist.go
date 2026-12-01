@@ -145,8 +145,16 @@ func isDeniedIP(ip net.IP) bool {
 	if ip.IsPrivate() {
 		return true
 	}
-	if v4 := ip.To4(); v4 != nil && v4[0] == 255 && v4[1] == 255 && v4[2] == 255 && v4[3] == 255 {
-		return true
+	if v4 := ip.To4(); v4 != nil {
+		if v4[0] == 0 {
+			return true
+		}
+		if v4[0] == 100 && v4[1] >= 64 && v4[1] <= 127 {
+			return true
+		}
+		if v4[0] == 255 && v4[1] == 255 && v4[2] == 255 && v4[3] == 255 {
+			return true
+		}
 	}
 	return false
 }

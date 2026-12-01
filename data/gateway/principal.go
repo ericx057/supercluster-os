@@ -9,6 +9,9 @@ import (
 // to another tenant is denied, as is one whose principal fails Validate.
 func AgentPrincipal(gp Principal, tenant string) (agent.Principal, error) {
 	if gp.AgentID == "" {
+		if gp.Tenant != "" && gp.Tenant != tenant {
+			return agent.Principal{}, core.New(core.PERMISSION_DENIED, "operator token tenant mismatch")
+		}
 		return agent.Principal{Tenant: tenant, Scope: agent.Scope{All: true}}, nil
 	}
 	if gp.Tenant != tenant {

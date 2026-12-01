@@ -287,8 +287,10 @@ func (s *SigV4Strategy) Apply(_ context.Context, r *http.Request) error {
 	}
 	var bodyBytes []byte
 	if r.Body != nil {
+		origBody := r.Body
 		var err error
-		bodyBytes, err = io.ReadAll(r.Body)
+		bodyBytes, err = io.ReadAll(origBody)
+		_ = origBody.Close()
 		if err != nil {
 			return fmt.Errorf("http_auth_sigv4_body_read: %w", err)
 		}

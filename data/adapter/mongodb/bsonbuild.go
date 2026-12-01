@@ -274,13 +274,20 @@ func translateBetween(node core.FilterNode) (map[string]any, error) {
 	}}, nil
 }
 
-// A "$"-prefixed field name would smuggle an operator such as $where past the typed filter.
 func validateField(name string) error {
 	if name == "" {
 		return core.New(core.INVALID_QUERY, "empty_field")
 	}
-	if strings.HasPrefix(name, "$") {
-		return core.New(core.INVALID_QUERY, "forbidden_field_prefix")
+	if strings.ContainsRune(name, '\x00') {
+		return core.New(core.INVALID_QUERY, "forbidden_field_null")
+	}
+	for _, seg := range strings.Split(name, ".") {
+		if seg == "" {
+			return core.New(core.INVALID_QUERY, "empty_field_segment")
+		}
+		if strings.HasPrefix(seg, "$") {
+			return core.New(core.INVALID_QUERY, "forbidden_field_prefix")
+		}
 	}
 	return nil
 }

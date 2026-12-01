@@ -227,3 +227,38 @@ test("cleanJobStatus: non-JSON error body (e.g. 502 HTML page) → DataPlaneErro
     }
   );
 });
+
+test("cleanJobStatus: URL-encodes jobId to prevent path traversal", async () => {
+  let capturedUrl = "";
+  const fetch = async (url) => {
+    capturedUrl = url;
+    return { ok: true, status: 200, async json() { return HAPPY_STATUS; } };
+  };
+  const c = new Client({ baseUrl: "http://stub///", token: "t", fetch });
+  await c.cleanJobStatus({ jobId: "../../v1/catalog?tenant=evil#", tenant: "acme" });
+  assert.ok(capturedUrl.startsWith("http://stub/v1/clean_job/"));
+  assert.ok(!capturedUrl.includes("../"));
+  assert.ok(capturedUrl.includes("%2F"));
+});
+
+test("Client constructor: HTTPS requires opts.fetch even with opts.tls, and rejects non-HTTP schemes", () => {
+  assert.throws(() => new Client({
+    baseUrl: "HTTPS://gateway.example.com",
+    token: "t",
+    tls: { ca: "a", cert: "b", key: "c" },
+  }));
+  assert.throws(() => new Client({
+    baseUrl: "file:///etc/passwd",
+    token: "t",
+    fetch: stubFetch(200, {}),
+  }));
+});
+
+test("cleanJobStatus: HTTP 202 error envelope rejects with DataPlaneError", async () => {
+  const fetch = stubFetch(202, { code: 10, message: "approval required" });
+  const c = new Client({ baseUrl: "http://stub", token: "t", fetch });
+  await assert.rejects(
+    () => c.cleanJobStatus({ jobId: "j1", tenant: "acme" }),
+    (err) => err instanceof DataPlaneError && err.code === ErrorCode.APPROVAL_REQUIRED
+  );
+});

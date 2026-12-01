@@ -100,6 +100,9 @@ func (r *ColumnRedactor) applyRule(ctx context.Context, tenant string, col Colum
 		if col.Value.IsNull {
 			return Column{Name: col.Name, Kind: KindNull, Value: Value{IsNull: true}}, true, nil
 		}
+		if r.keyring == nil {
+			return Column{}, false, core.New(core.INTERNAL_ERROR, "redaction_key_missing")
+		}
 		hashed, err := r.keyring.Hash(tenant, canonicalValueBytes(col))
 		if err != nil {
 			return Column{}, false, err

@@ -39,6 +39,9 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 	if cfg.References == nil {
 		return nil, core.New(core.INVALID_QUERY, "cleanse: nil reference resolver")
 	}
+	if cfg.Residency == nil || cfg.CallerRegion == "" {
+		return nil, core.New(core.INVALID_QUERY, "cleanse: residency resolver and caller region are required")
+	}
 	if cfg.Pinner == nil {
 		cfg.Pinner = NewPinner()
 	}
@@ -66,7 +69,7 @@ func (s *Service) Publish(ctx context.Context, req PublishRequest) (VersionedRul
 	if err := s.cfg.Validator.Validate(req.Ruleset); err != nil {
 		return VersionedRuleset{}, err
 	}
-	if err := s.cfg.Approvals.Verify(req.Ruleset, req.Approval); err != nil {
+	if err := s.cfg.Approvals.Verify(req.Tenant, req.Version, req.Ruleset, req.Approval); err != nil {
 		return VersionedRuleset{}, err
 	}
 	vr := VersionedRuleset{
@@ -74,7 +77,7 @@ func (s *Service) Publish(ctx context.Context, req PublishRequest) (VersionedRul
 		Version:   req.Version,
 		Ruleset:   req.Ruleset,
 		CreatedAt: s.cfg.Clock(),
-		Sig:       append([]byte(nil), req.Approval.Canonical...),
+		Sig:       append([]byte(nil), req.Approval.Signature.Sig...),
 	}
 	return s.cfg.Store.Put(ctx, vr)
 }

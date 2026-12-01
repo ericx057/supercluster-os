@@ -53,7 +53,26 @@ func (l *Limiter) effective(meta PolicyMeta) LimitsConfig {
 	if meta.Limits == (LimitsConfig{}) {
 		return l.limits
 	}
-	return meta.Limits.WithDefaults()
+	eff := l.limits
+	if meta.Limits.MaxBytes > 0 {
+		eff.MaxBytes = meta.Limits.MaxBytes
+	}
+	if meta.Limits.MaxRows > 0 {
+		eff.MaxRows = meta.Limits.MaxRows
+	}
+	if meta.Limits.StreamMaxBytes > 0 {
+		eff.StreamMaxBytes = meta.Limits.StreamMaxBytes
+	}
+	if meta.Limits.StreamMaxDuration > 0 {
+		eff.StreamMaxDuration = meta.Limits.StreamMaxDuration
+	}
+	if meta.Limits.StreamIdleTimeout > 0 {
+		eff.StreamIdleTimeout = meta.Limits.StreamIdleTimeout
+	}
+	if meta.Limits.MaxConcurrentStreams > 0 {
+		eff.MaxConcurrentStreams = meta.Limits.MaxConcurrentStreams
+	}
+	return eff
 }
 
 // A little-endian int64 row offset in URL-safe base64.

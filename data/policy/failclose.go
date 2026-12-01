@@ -47,25 +47,35 @@ func NewFailCloseGate(clock Clock, hook LBPoolHook) *FailCloseGate {
 
 func (g *FailCloseGate) ObserveLocal(sha [32]byte) {
 	g.mu.Lock()
-	defer g.mu.Unlock()
 	g.localSHA = sha
 	g.localSet = true
-	g.reconcileLocked()
+	emit := g.reconcileLocked()
+	g.mu.Unlock()
+	if emit != nil {
+		emit()
+	}
 }
 
 func (g *FailCloseGate) ObserveLatest(sha [32]byte) {
 	g.mu.Lock()
-	defer g.mu.Unlock()
 	g.latestSHA = sha
 	g.latestSet = true
-	g.reconcileLocked()
+	emit := g.reconcileLocked()
+	g.mu.Unlock()
+	if emit != nil {
+		emit()
+	}
 }
 
 func (g *FailCloseGate) ShouldServe() bool {
 	g.mu.Lock()
-	defer g.mu.Unlock()
-	g.reconcileLocked()
-	return g.serving
+	emit := g.reconcileLocked()
+	serving := g.serving
+	g.mu.Unlock()
+	if emit != nil {
+		emit()
+	}
+	return serving
 }
 
 func (g *FailCloseGate) Reason() string {
@@ -77,10 +87,9 @@ func (g *FailCloseGate) Reason() string {
 	return g.lastReason
 }
 
-// Must be called with g.mu held.
-func (g *FailCloseGate) reconcileLocked() {
+func (g *FailCloseGate) reconcileLocked() func() {
 	if !g.localSet || !g.latestSet {
-		return
+		return nil
 	}
 	now := g.clock.Now()
 	if g.localSHA == g.latestSHA {
@@ -90,13 +99,15 @@ func (g *FailCloseGate) reconcileLocked() {
 			g.serving = true
 			g.lastReason = ""
 			if g.hook != nil {
-				g.hook(poolActionRecover, g.localSHA, 0)
+				hook := g.hook
+				sha := g.localSHA
+				return func() { hook(poolActionRecover, sha, 0) }
 			}
 		} else {
 			g.serving = true
 			g.lastReason = ""
 		}
-		return
+		return nil
 	}
 
 	if g.divergedSince.IsZero() {
@@ -109,11 +120,14 @@ func (g *FailCloseGate) reconcileLocked() {
 			g.serving = false
 			g.lastReason = "SHA mismatch: local and latest diverged for more than 60s"
 			if g.hook != nil {
-				g.hook(poolActionEject, g.latestSHA, elapsed)
+				hook := g.hook
+				sha := g.latestSHA
+				return func() { hook(poolActionEject, sha, elapsed) }
 			}
 		}
-		return
+		return nil
 	}
 	g.serving = true
 	g.lastReason = ""
+	return nil
 }

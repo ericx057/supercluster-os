@@ -32,7 +32,7 @@ func NewHarness() *Harness {
 // Register appends to seam p's FIFO queue. Times must be positive or -1
 // (unbounded); 0 panics.
 func (h *Harness) Register(p SeamPoint, inj Injector) {
-	if inj.Times == 0 {
+	if inj.Times == 0 || inj.Times < unboundedTimes {
 		panic("faultinjection: Injector.Times must be >= 1 or -1 (unbounded)")
 	}
 	h.mu.Lock()

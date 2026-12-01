@@ -2,6 +2,7 @@ package base
 
 import (
 	"net/url"
+	"strings"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
 )
@@ -51,7 +52,13 @@ func (p *redirectPolicy) OnRedirect(from, to *url.URL, hop int, sink RedirectEve
 		emit(sink, "http_redirect_max_hops")
 		return core.New(core.INVALID_QUERY, "http_redirect_max_hops")
 	}
-	if from.Scheme == "https" && to.Scheme == "http" {
+	fromScheme := strings.ToLower(from.Scheme)
+	toScheme := strings.ToLower(to.Scheme)
+	if toScheme != "http" && toScheme != "https" {
+		emit(sink, "http_redirect_scheme_not_allowed")
+		return core.New(core.INVALID_QUERY, "http_redirect_scheme_not_allowed")
+	}
+	if fromScheme == "https" && toScheme == "http" {
 		emit(sink, "http_redirect_downgrade")
 		return core.New(core.INVALID_QUERY, "http_redirect_downgrade")
 	}
@@ -59,6 +66,10 @@ func (p *redirectPolicy) OnRedirect(from, to *url.URL, hop int, sink RedirectEve
 	if _, listed := p.redirectHosts[toHost]; !listed {
 		emit(sink, "http_redirect_host_not_allowed")
 		return core.New(core.INVALID_QUERY, "http_redirect_host_not_allowed")
+	}
+	if p.allowList == nil {
+		emit(sink, "http_redirect_host_denied_by_allowlist")
+		return core.New(core.INVALID_QUERY, "http_redirect_host_denied_by_allowlist")
 	}
 	if ok, _ := p.allowList.Allows(toHost); !ok {
 		emit(sink, "http_redirect_host_denied_by_allowlist")
@@ -81,7 +92,21 @@ func (p *redirectPolicy) RewriteHeaders(from, to *url.URL, in map[string]string)
 }
 
 func sameOrigin(a, b *url.URL) bool {
-	return a.Scheme == b.Scheme && normaliseHost(a.Hostname()) == normaliseHost(b.Hostname())
+	sa, sb := strings.ToLower(a.Scheme), strings.ToLower(b.Scheme)
+	return sa == sb && normaliseHost(a.Hostname()) == normaliseHost(b.Hostname()) && effectivePort(sa, a.Port()) == effectivePort(sb, b.Port())
+}
+
+func effectivePort(scheme, port string) string {
+	if port != "" {
+		return port
+	}
+	switch scheme {
+	case "https":
+		return "443"
+	case "http":
+		return "80"
+	}
+	return ""
 }
 
 func eqAuthorization(k string) bool {

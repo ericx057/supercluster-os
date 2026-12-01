@@ -179,8 +179,11 @@ func (b *ApprovalBridgeImpl) RequestApproval(ctx context.Context, op Operation, 
 	// opening a new one. A lookup error falls through to Submit (fail closed).
 	if finder, ok := b.svc.(ApprovedCaseFinder); ok {
 		if id, res, found, ferr := finder.FindApproved(ctx, req); ferr == nil && found {
-			b.emitReused(ctx, id, caller, op, res)
-			return id, &res, nil
+			reusable := res.Kind == ResolutionGrant && (res.ExpiresAt.IsZero() || !now.After(res.ExpiresAt))
+			if reusable {
+				b.emitReused(ctx, id, caller, op, res)
+				return id, &res, nil
+			}
 		} else if ferr != nil && b.onSinkError != nil {
 			b.onSinkError(fmt.Errorf("policy: find approved case: %w", ferr))
 		}
@@ -472,6 +475,7 @@ func (b *ApprovalBridgeImpl) takeExpiredIDs(now time.Time) []string {
 		}
 		stillPending = append(stillPending, p)
 	}
+	clear(b.pending[len(stillPending):])
 	b.pending = stillPending
 	return expired
 }

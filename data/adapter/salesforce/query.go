@@ -21,12 +21,13 @@ func (a *SalesforceAdapter) Query(ctx context.Context, conn core.Connection, q c
 	if err := ctx.Err(); err != nil {
 		return core.Result{}, core.Wrap(core.QUERY_TIMEOUT, err)
 	}
+	target := targetObject(c, q)
+	if gateErr := a.runGate(ctx, policy.VerbRead, target); gateErr != nil {
+		return core.Result{}, gateErr
+	}
 	endpoint, err := a.queryURL(c, q)
 	if err != nil {
 		return core.Result{}, err
-	}
-	if gateErr := a.runGate(ctx, policy.VerbRead, q.Target); gateErr != nil {
-		return core.Result{}, gateErr
 	}
 	if cerr := a.HttpAdapter.Gate(ctx, base.HttpOp{Op: "get", URL: endpoint}); cerr != nil {
 		return core.Result{}, cerr

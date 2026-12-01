@@ -59,6 +59,8 @@ type Service struct {
 
 	engineBuilder func(*Bundle) (*Engine, error)
 
+	signoffMu      sync.Mutex
+	activateMu     sync.Mutex
 	mu             sync.Mutex
 	bundles        map[bundleKey]*Bundle
 	pendingSignoff map[bundleKey]*SignoffState
@@ -179,26 +181,30 @@ func (s *Service) PublishAs(ctx context.Context, raw []byte, signature []byte, k
 	key := bundleKey{Tenant: tenant, Role: role}
 	restricted := s.twoPersonTags != nil && RequireTwoPerson(bundle, s.twoPersonTags)
 
-	// Hold s.mu across the pending-state read and write so concurrent Publishes cannot
-	// both create a pending slot.
 	if restricted {
 		if operator == "" || operator == keyID {
 			return nil, ErrTwoPersonRequiresDistinctOperator
 		}
-		s.mu.Lock()
+		wantSHA := hexSHA(bundle.SHA)
+		now := s.clock.Now()
+		s.signoffMu.Lock()
 		pending := s.pendingSignoff[key]
-		if pending == nil {
-			state := NewSignoffState(tenant, role, hexSHA(bundle.SHA), operator, s.clock.Now())
+		if pending == nil || now.After(pending.CreatedAt.Add(SignoffExpiry)) {
+			state := NewSignoffState(tenant, role, wantSHA, operator, now)
 			s.pendingSignoff[key] = state
-			s.mu.Unlock()
+			s.signoffMu.Unlock()
 			return nil, ErrPendingSignoff
 		}
-		if err := RecordSecondSign(ctx, pending, operator, s.clock.Now(), s.signoffSink); err != nil {
-			s.mu.Unlock()
+		if pending.BundleSHA != wantSHA {
+			s.signoffMu.Unlock()
+			return nil, fmt.Errorf("policy: publish second sign: bundle SHA mismatch (pending %s, got %s)", pending.BundleSHA, wantSHA)
+		}
+		if err := RecordSecondSign(ctx, pending, operator, now, s.signoffSink); err != nil {
+			s.signoffMu.Unlock()
 			return nil, fmt.Errorf("policy: publish second sign: %w", err)
 		}
 		delete(s.pendingSignoff, key)
-		s.mu.Unlock()
+		s.signoffMu.Unlock()
 	}
 
 	if err := s.activate(ctx, bundle); err != nil {
@@ -228,19 +234,22 @@ func (s *Service) activate(ctx context.Context, bundle *Bundle) error {
 	if builder == nil {
 		builder = s.buildEngine
 	}
+	s.activateMu.Lock()
 	if eng := s.engine.Load(); eng == nil {
 		built, err := builder(bundle)
 		if err != nil {
+			s.activateMu.Unlock()
 			return err
 		}
 		s.engine.Store(built)
 	} else if err := eng.Swap(bundle); err != nil {
+		s.activateMu.Unlock()
 		return fmt.Errorf("swap: %w", err)
 	}
-	// Recorded only once the engine serves it: AssertActiveBundles reads this map.
 	s.mu.Lock()
 	s.bundles[bundleKey{Tenant: bundle.Tenant, Role: bundle.Role}] = bundle
 	s.mu.Unlock()
+	s.activateMu.Unlock()
 	if s.auditor != nil {
 		if err := s.auditor.OnBundleSwap(ctx, bundle); err != nil {
 			s.errorLog(err, "policy: auditor.OnBundleSwap failed", "tenant", bundle.Tenant, "role", bundle.Role)
@@ -423,10 +432,12 @@ func (s *Service) RotateSigningKey(keyID string) error {
 	if keyID == "" {
 		return errors.New("policy: RotateSigningKey requires a non-empty keyID")
 	}
+	s.mu.Lock()
 	if s.activeKeyID != "" {
 		s.keyRegistry.Deactivate(s.activeKeyID)
 	}
 	s.activeKeyID = keyID
+	s.mu.Unlock()
 	return nil
 }
 

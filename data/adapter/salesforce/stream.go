@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strings"
 	"sync"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
@@ -32,20 +33,21 @@ func (a *SalesforceAdapter) Stream(ctx context.Context, conn core.Connection, q 
 	if err := ctx.Err(); err != nil {
 		return nil, core.Wrap(core.QUERY_TIMEOUT, err)
 	}
+	target := targetObject(c, q)
+	directives, gateErr := a.readDirectives(ctx, policy.VerbRead, target)
+	if gateErr != nil {
+		return nil, gateErr
+	}
 	endpoint, err := a.queryURL(c, q)
 	if err != nil {
 		return nil, err
-	}
-	directives, gateErr := a.readDirectives(ctx, policy.VerbRead, q.Target)
-	if gateErr != nil {
-		return nil, gateErr
 	}
 	page, err := a.fetchPage(ctx, c, endpoint)
 	if err != nil {
 		return nil, err
 	}
 	stream := &sfStream{adapter: a, conn: c, records: page.Records, done: page.Done, nextRecordsPath: page.NextRecordsURL}
-	planeStrips := policy.PlaneStrips(ctx, a.policyCaller, policy.Operation{Verb: policy.VerbRead, Source: a.policySource, Table: q.Target})
+	planeStrips := policy.PlaneStrips(ctx, a.policyCaller, policy.Operation{Verb: policy.VerbRead, Source: a.policySource, Table: target})
 	return base.GovernRows(stream, directives.RowFilter, directives.RedactColumns, planeStrips...)
 }
 
@@ -78,8 +80,11 @@ func (a *SalesforceAdapter) fetchPage(ctx context.Context, c *sfConnection, urlS
 	raw := body.Bytes
 	if body.Streamed {
 		buf := new(bytes.Buffer)
-		_, _ = io.Copy(buf, body.Stream)
+		_, copyErr := io.Copy(buf, body.Stream)
 		_ = body.Stream.Close()
+		if copyErr != nil {
+			return page, core.Wrap(core.RESULT_TOO_LARGE, copyErr)
+		}
 		raw = buf.Bytes()
 	}
 	if err := json.Unmarshal(raw, &page); err != nil {
@@ -106,6 +111,18 @@ type sfStream struct {
 
 var _ core.RowReader = (*sfStream)(nil)
 
+func validNextRecordsPath(p string) bool {
+	if !strings.HasPrefix(p, "/services/data/") || strings.Contains(p, "://") || strings.ContainsAny(p, "\\\x00") {
+		return false
+	}
+	for _, seg := range strings.Split(p, "/") {
+		if seg == ".." {
+			return false
+		}
+	}
+	return true
+}
+
 func (s *sfStream) Next(ctx context.Context) bool {
 	for {
 		if err := ctx.Err(); err != nil {
@@ -127,6 +144,11 @@ func (s *sfStream) Next(ctx context.Context) bool {
 		}
 		if s.done || s.nextRecordsPath == "" {
 			s.mu.Unlock()
+			return false
+		}
+		if !validNextRecordsPath(s.nextRecordsPath) {
+			s.mu.Unlock()
+			s.setErr(core.New(core.INVALID_QUERY, "salesforce_invalid_next_records_url"))
 			return false
 		}
 		nextURL := s.conn.cfg.InstanceURL + s.nextRecordsPath

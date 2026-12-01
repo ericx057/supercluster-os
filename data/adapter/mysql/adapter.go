@@ -2,7 +2,6 @@ package mysql
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strconv"
 	"sync"
@@ -10,6 +9,7 @@ import (
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/base"
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 const (
@@ -71,37 +71,18 @@ func (rd relDriver) BeginTx(ctx context.Context, conn core.Connection, opts base
 		return nil, core.New(core.INTERNAL_ERROR, "reldriver_wrong_connection_type")
 	}
 
+	level := opts.Isolation
+	if level == base.IsoDefault {
+		level = base.IsoRepeatableRead
+	}
+	// The driver must set isolation and access mode before START TRANSACTION; MySQL rejects SET TRANSACTION inside one (1568).
 	tx, err := mc.driverConn.BeginTx(ctx, TxOptions{
-		Isolation: translateIsolation(opts.Isolation),
+		Isolation: translateIsolation(level),
 		ReadOnly:  opts.ReadOnly,
 	})
 	if err != nil {
 		return nil, err
 	}
-
-	level := opts.Isolation
-	if level == base.IsoDefault {
-		level = base.IsoRepeatableRead
-	}
-
-	// SET TRANSACTION takes no placeholders, so the level is spliced from a closed enum.
-	isoSQL := "SET TRANSACTION ISOLATION LEVEL " + isolationSQL(level) //nolint:gosec // G201: closed-enum source
-	if _, execErr := tx.ExecContext(ctx, isoSQL); execErr != nil {
-		if rbErr := tx.Rollback(); rbErr != nil {
-			return nil, errors.Join(execErr, fmt.Errorf("rollback after SET TRANSACTION ISOLATION LEVEL failure: %w", rbErr))
-		}
-		return nil, execErr
-	}
-
-	if opts.ReadOnly {
-		if _, execErr := tx.ExecContext(ctx, "SET TRANSACTION READ ONLY"); execErr != nil {
-			if rbErr := tx.Rollback(); rbErr != nil {
-				return nil, errors.Join(execErr, fmt.Errorf("rollback after SET TRANSACTION READ ONLY failure: %w", rbErr))
-			}
-			return nil, execErr
-		}
-	}
-
 	return &myTx{tx: tx}, nil
 }
 
@@ -124,20 +105,6 @@ func translateIsolation(l base.IsolationLevel) IsolationLevel {
 		return IsoSerializable
 	default:
 		return IsoUnspecified
-	}
-}
-
-// Unknown levels fall back to MySQL's default, so they can never weaken isolation.
-func isolationSQL(l base.IsolationLevel) string {
-	switch l {
-	case base.IsoReadUncommitted:
-		return "READ UNCOMMITTED"
-	case base.IsoReadCommitted:
-		return "READ COMMITTED"
-	case base.IsoSerializable:
-		return "SERIALIZABLE"
-	default:
-		return "REPEATABLE READ"
 	}
 }
 
@@ -327,6 +294,9 @@ func (a *MySQLAdapter) Close(conn core.Connection) error {
 }
 
 func (a *MySQLAdapter) Query(ctx context.Context, conn core.Connection, q core.Query) (core.Result, error) {
+	if allow, gateErr := a.runGate(ctx, policy.VerbRead, q.Target); !allow {
+		return core.Result{}, gateErr
+	}
 	if err := a.admission.Acquire(ctx); err != nil {
 		return core.Result{}, err
 	}
@@ -338,6 +308,13 @@ func (a *MySQLAdapter) Query(ctx context.Context, conn core.Connection, q core.Q
 }
 
 func (a *MySQLAdapter) Mutate(ctx context.Context, conn core.Connection, m core.Mutation) (core.Result, error) {
+	verb := policy.VerbWrite
+	if m.Verb == core.MutationVerbDelete {
+		verb = policy.VerbDelete
+	}
+	if allow, gateErr := a.runGate(ctx, verb, m.Target); !allow {
+		return core.Result{}, gateErr
+	}
 	if err := a.admission.Acquire(ctx); err != nil {
 		return core.Result{}, err
 	}

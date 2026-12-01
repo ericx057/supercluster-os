@@ -55,6 +55,7 @@ type UnifiedCatalog struct {
 
 	mu    sync.Mutex
 	cache map[string]*cachedTenant
+	gen   map[string]uint64
 
 	// ttl 0 caches until Invalidate. A source failing a rebuild keeps its last good
 	// objects, marked unavailable.
@@ -111,13 +112,16 @@ func NewUnifiedCatalog(reg registry.ConnectorCatalog, src SchemaSource, links En
 		schemaSrc: src,
 		links:     links,
 		cache:     map[string]*cachedTenant{},
+		gen:       map[string]uint64{},
 
 		schemaTimeout: schemaTimeout,
 	}
 }
 
-// LastSync bypasses the schema cache: sync freshness feeds the result-cache key.
 func (c *UnifiedCatalog) LastSync(ctx context.Context, tenant, source string) (time.Time, error) {
+	if c.reg == nil {
+		return time.Time{}, core.New(core.SOURCE_UNAVAILABLE, "catalog: nil collaborator")
+	}
 	entries, err := c.reg.List(ctx, tenant)
 	if err != nil {
 		return time.Time{}, err
@@ -144,8 +148,9 @@ func (c *UnifiedCatalog) Unified(ctx context.Context, tenant string) (UnifiedSch
 
 	c.mu.Lock()
 	prev := c.cache[tenant]
+	buildGen := c.gen[tenant]
 	if c.fresh(prev) {
-		u := prev.schema
+		u := cloneUnifiedSchema(prev.schema)
 		c.mu.Unlock()
 		return u, nil
 	}
@@ -198,15 +203,15 @@ func (c *UnifiedCatalog) Unified(ctx context.Context, tenant string) (UnifiedSch
 
 	u := UnifiedSchema{Sources: sources, Links: nil}
 
-	// Prefer an entry from a concurrent build or Invalidate over ours.
 	c.mu.Lock()
 	if existing := c.cache[tenant]; c.fresh(existing) {
 		u = existing.schema
-	} else {
+	} else if c.gen[tenant] == buildGen {
 		c.cache[tenant] = &cachedTenant{schema: u, built: c.clock(), degraded: degraded}
 	}
+	out := cloneUnifiedSchema(u)
 	c.mu.Unlock()
-	return u, nil
+	return out, nil
 }
 
 func (c *UnifiedCatalog) Object(ctx context.Context, tenant, source, object string) (core.SchemaObject, error) {
@@ -248,5 +253,33 @@ func (c *UnifiedCatalog) Link(tenant, name string) (EntityLink, error) {
 func (c *UnifiedCatalog) Invalidate(tenant string) {
 	c.mu.Lock()
 	delete(c.cache, tenant)
+	if c.gen == nil {
+		c.gen = map[string]uint64{}
+	}
+	c.gen[tenant]++
 	c.mu.Unlock()
+}
+
+func cloneUnifiedSchema(u UnifiedSchema) UnifiedSchema {
+	out := UnifiedSchema{
+		Sources: make([]SourceSchema, len(u.Sources)),
+	}
+	if len(u.Links) > 0 {
+		out.Links = append([]EntityLink(nil), u.Links...)
+	}
+	for i, src := range u.Sources {
+		cp := src
+		if len(src.Objects) > 0 {
+			cp.Objects = make([]core.SchemaObject, len(src.Objects))
+			for j, obj := range src.Objects {
+				ocp := obj
+				if len(obj.Columns) > 0 {
+					ocp.Columns = append([]core.SchemaColumn(nil), obj.Columns...)
+				}
+				cp.Objects[j] = ocp
+			}
+		}
+		out.Sources[i] = cp
+	}
+	return out
 }

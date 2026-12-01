@@ -402,8 +402,18 @@ func minNonZeroFloat(a, b float64) float64 {
 // means no rule has scoped columns yet, so cols becomes the scope.
 func intersectInclude(scope map[string]struct{}, cols []string) map[string]struct{} {
 	out := make(map[string]struct{}, len(cols))
+	if scope == nil {
+		for _, c := range cols {
+			out[c] = struct{}{}
+		}
+		return out
+	}
+	lowerScope := make(map[string]struct{}, len(scope))
+	for k := range scope {
+		lowerScope[strings.ToLower(k)] = struct{}{}
+	}
 	for _, c := range cols {
-		if _, in := scope[c]; scope == nil || in {
+		if _, in := lowerScope[strings.ToLower(c)]; in {
 			out[c] = struct{}{}
 		}
 	}

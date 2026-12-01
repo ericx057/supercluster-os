@@ -146,16 +146,25 @@ func singularValue(fd protoreflect.FieldDescriptor, v protoreflect.Value) any {
 
 func (r *streamResult) Next(ctx context.Context) bool {
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	if r.closed || r.err != nil {
+		r.mu.Unlock()
 		return false
 	}
 	if err := ctx.Err(); err != nil {
 		r.err = err
+		r.mu.Unlock()
 		return false
 	}
+	r.mu.Unlock()
+
 	msg := dynamicpb.NewMessage(r.output)
 	err := r.stream.Recv(msg)
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed {
+		return false
+	}
 	if err == nil {
 		r.Set(messageMap(msg))
 		return true

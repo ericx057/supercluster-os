@@ -168,11 +168,12 @@ func buildUpdate(m core.Mutation) (string, []any, error) {
 	if err != nil {
 		return "", nil, err
 	}
-	if clause != "" {
-		b.WriteString(" WHERE ")
-		b.WriteString(clause)
-		args = append(args, clauseArgs...)
+	if clause == "" {
+		return "", nil, core.New(core.INVALID_QUERY, "mutation_empty_conditions")
 	}
+	b.WriteString(" WHERE ")
+	b.WriteString(clause)
+	args = append(args, clauseArgs...)
 
 	return b.String(), args, nil
 }
@@ -284,14 +285,15 @@ func buildDelete(m core.Mutation) (string, []any, error) {
 	if err != nil {
 		return "", nil, err
 	}
+	if clause == "" {
+		return "", nil, core.New(core.INVALID_QUERY, "mutation_empty_conditions")
+	}
 
 	var b strings.Builder
 	b.WriteString("DELETE FROM ")
 	b.WriteString(quoteIdent(m.Target))
-	if clause != "" {
-		b.WriteString(" WHERE ")
-		b.WriteString(clause)
-	}
+	b.WriteString(" WHERE ")
+	b.WriteString(clause)
 
 	return b.String(), args, nil
 }

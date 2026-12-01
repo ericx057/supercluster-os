@@ -79,6 +79,14 @@ func (h *walkHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		slog.Info("lineage walk: rejected", "method", r.Method, "err", evt.Err)
 		return
 	}
+	tenant, err := h.opts.Tenant(r)
+	if err != nil {
+		mapAndRespond(w, &evt, err)
+		slog.Info("lineage walk: tenant rejected", "err", evt.Err)
+		return
+	}
+	evt.Tenant = tenant
+
 	resultID, direction, ok := parseWalkQuery(r)
 	if !ok {
 		evt.Err = "bad request"
@@ -88,14 +96,6 @@ func (h *walkHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	evt.ResultID = resultID.String()
 	evt.Direction = direction.String()
-
-	tenant, err := h.opts.Tenant(r)
-	if err != nil {
-		mapAndRespond(w, &evt, err)
-		slog.Info("lineage walk: tenant rejected", "err", evt.Err)
-		return
-	}
-	evt.Tenant = tenant
 
 	res, walkErr := h.svc.Walk(r.Context(), tenant, resultID, direction)
 	if walkErr != nil && !isWalkBoundsError(walkErr) {
@@ -177,6 +177,14 @@ func (h *forgottenHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		slog.Info("lineage forgotten: rejected", "method", r.Method, "err", evt.Err)
 		return
 	}
+	tenant, err := h.opts.Tenant(r)
+	if err != nil {
+		mapAndRespond(w, &evt, err)
+		slog.Info("lineage forgotten: tenant rejected", "err", evt.Err)
+		return
+	}
+	evt.Tenant = tenant
+
 	body, sizeStatus, sizeMsg := readForgottenBody(r, h.opts.MaxBody)
 	if sizeStatus != 0 {
 		evt.Err = sizeMsg
@@ -192,14 +200,6 @@ func (h *forgottenHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	evt.SeedCount = len(seeds)
-
-	tenant, err := h.opts.Tenant(r)
-	if err != nil {
-		mapAndRespond(w, &evt, err)
-		slog.Info("lineage forgotten: tenant rejected", "err", evt.Err)
-		return
-	}
-	evt.Tenant = tenant
 
 	res, runErr := h.svc.Forgotten(r.Context(), tenant, seeds)
 	if runErr != nil && !isWalkBoundsError(runErr) {

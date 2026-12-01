@@ -223,10 +223,11 @@ func cloneRecords(in []FederatedRecord) []FederatedRecord {
 // Query: every caller, including cache hits and coalesced followers, emits its
 // own provenance. A key-building error executes uncached.
 func (f *Federator) Query(ctx context.Context, p agent.Principal, q FederatedQuery) (FederatedResult, error) {
-	// The floor-exempt service identity must never reach a direct read. Query has no
-	// in-package callers, so these checks run above cache and admission and never on a redemption.
 	if f.isServiceIdentity(p) {
 		return FederatedResult{}, core.New(core.PERMISSION_DENIED, "federation: service identity may not read directly")
+	}
+	if len(q.ResolvedLinks) > 0 {
+		return FederatedResult{}, core.New(core.INVALID_QUERY, "federation: resolved_links cannot be supplied by callers")
 	}
 	floored, err := f.queryFloorApplies(ctx, p, q)
 	if err != nil {
@@ -435,7 +436,7 @@ func policyColumns(svc *policy.Service, caller policy.Caller, source string, o c
 // in group_by; a declaration lookup error lists none (fail closed).
 func aggregatableColumns(ctx context.Context, cols []core.SchemaColumn, svc *policy.Service, redactions RedactionSource, caller policy.Caller, source, table string) []core.SchemaColumn {
 	b := svc.ActiveBundle()
-	if len(cols) == 0 || b == nil {
+	if len(cols) == 0 || b == nil || b.Tenant != caller.TenantID {
 		return nil
 	}
 	var rules []result.RedactionRule
@@ -446,10 +447,12 @@ func aggregatableColumns(ctx context.Context, cols []core.SchemaColumn, svc *pol
 		}
 	}
 	if _, allow := policy.MatchRules(b.Policy, caller.Role, policy.Operation{Verb: policy.VerbAggregate, Source: source, Table: table}); len(allow) > 0 {
-		if res, err := policy.ResolveAllowSet(allow, caller); err == nil {
-			for _, c := range res.RedactResponse {
-				rules = append(rules, result.RedactionRule{Column: c, Action: result.ActionDrop})
-			}
+		res, err := policy.ResolveAllowSet(allow, caller)
+		if err != nil {
+			return nil
+		}
+		for _, c := range res.RedactResponse {
+			rules = append(rules, result.RedactionRule{Column: c, Action: result.ActionDrop})
 		}
 	}
 	var out []core.SchemaColumn

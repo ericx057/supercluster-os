@@ -199,10 +199,20 @@ func writeFilterNode(h io.Writer, n core.FilterNode) error {
 			fmt.Fprintf(h, "\x00V%d\x1fnil", int(v.Kind()))
 			continue
 		}
-		if b, isBytes := raw.([]byte); isBytes {
-			fmt.Fprintf(h, "\x00V%d\x1f%x", int(v.Kind()), b)
-		} else {
-			fmt.Fprintf(h, "\x00V%d\x1f%v", int(v.Kind()), raw)
+		switch val := raw.(type) {
+		case []byte:
+			fmt.Fprintf(h, "\x00V%d\x1f%x", int(v.Kind()), val)
+		case string:
+			if strings.ContainsAny(val, "\x00\x1f\x1e") {
+				fmt.Fprintf(h, "\x00V%d\x1e%d:%s", int(v.Kind()), len(val), val)
+			} else {
+				fmt.Fprintf(h, "\x00V%d\x1f%s", int(v.Kind()), val)
+			}
+		case time.Time:
+			u := val.UTC()
+			fmt.Fprintf(h, "\x00V%d\x1f%d.%09d", int(v.Kind()), u.Unix(), u.Nanosecond())
+		default:
+			fmt.Fprintf(h, "\x00V%d\x1f%v", int(v.Kind()), val)
 		}
 	}
 	for ci := range n.Children {

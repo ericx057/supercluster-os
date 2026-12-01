@@ -95,11 +95,12 @@ func Dial(addr string, opts DialOpts, extraDialOpts ...grpc.DialOption) (*Client
 		return nil, fmt.Errorf("sdk.Dial: %w", err)
 	}
 
-	dialOpts := []grpc.DialOption{
+	dialOpts := make([]grpc.DialOption, 0, len(extraDialOpts)+2)
+	dialOpts = append(dialOpts, extraDialOpts...)
+	dialOpts = append(dialOpts,
 		grpc.WithTransportCredentials(credentials.NewTLS(tlsCfg)),
 		grpc.WithPerRPCCredentials(bearerCreds{token: opts.Bearer}),
-	}
-	dialOpts = append(dialOpts, extraDialOpts...)
+	)
 
 	cc, err := grpc.NewClient(addr, dialOpts...)
 	if err != nil {
@@ -110,6 +111,9 @@ func Dial(addr string, opts DialOpts, extraDialOpts ...grpc.DialOption) (*Client
 
 func buildTLSConfig(opts DialOpts) (*tls.Config, error) {
 	if opts.TLSConfig != nil {
+		if opts.TLSConfig.InsecureSkipVerify {
+			return nil, errors.New("TLSConfig.InsecureSkipVerify is forbidden")
+		}
 		cfg := opts.TLSConfig.Clone()
 		cfg.MinVersion = tls.VersionTLS13
 		return cfg, nil
@@ -167,11 +171,18 @@ func decodeError(err error) error {
 		if !ok {
 			continue
 		}
-		coreErr := &core.Error{
-			Code:    core.ErrorCode(env.GetCode()),
-			Message: env.GetMessage(),
+		coreErr := sdkwire.ErrorFromEnvelope(env)
+		if coreErr == nil || coreErr.Code == core.OK {
+			coreErr = &core.Error{
+				Code:    core.INTERNAL_ERROR,
+				Message: env.GetMessage(),
+			}
 		}
-		return FromError(coreErr)
+		mapped := FromError(coreErr)
+		if rl, isRL := mapped.(*RateLimited); isRL && env.GetRetryAfterMs() > 0 {
+			rl.RetryAfterMs = env.GetRetryAfterMs()
+		}
+		return mapped
 	}
 
 	coreErr := &core.Error{

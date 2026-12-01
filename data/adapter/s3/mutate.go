@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/ericx057/supercluster-dataplane/data/adapter/core"
+	"github.com/ericx057/supercluster-dataplane/data/policy"
 )
 
 // Every other String entry becomes x-amz-meta-* object metadata.
@@ -220,8 +221,23 @@ func (s *S3Adapter) Mutate(ctx context.Context, conn core.Connection, m core.Mut
 	case mutateOpCopy:
 		gateLabel = "copy"
 	}
+	verb := policy.VerbWrite
+	if c.op == mutateOpDelete {
+		verb = policy.VerbDelete
+	}
+	if gerr := s.runGate(ctx, verb, m.Target); gerr != nil {
+		return core.Result{}, gerr
+	}
 	if _, _, err := s.gateOp(ctx, m.Target, gateLabel); err != nil {
 		return core.Result{}, err
+	}
+	if c.op == mutateOpCopy {
+		if gerr := s.runGate(ctx, policy.VerbRead, c.copySource); gerr != nil {
+			return core.Result{}, gerr
+		}
+		if _, _, err := s.gateOp(ctx, c.copySource, "get"); err != nil {
+			return core.Result{}, err
+		}
 	}
 
 	s.mu.Lock()

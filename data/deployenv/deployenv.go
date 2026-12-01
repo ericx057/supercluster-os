@@ -16,21 +16,24 @@ func IsProduction(raw string) bool {
 // normalise strips edge-only whitespace, BOM and zero-width marks, and one
 // matched quote pair, so it never turns one environment name into another.
 func normalise(raw string) string {
+	s := trimEdgeSpaceAndZeroWidth(raw)
+	if len(s) >= 2 {
+		if (s[0] == '"' && s[len(s)-1] == '"') || (s[0] == '\'' && s[len(s)-1] == '\'') {
+			s = trimEdgeSpaceAndZeroWidth(s[1 : len(s)-1])
+		}
+	}
+	return s
+}
+
+func trimEdgeSpaceAndZeroWidth(raw string) string {
 	const zeroWidth = "\ufeff\u200b"
 	s := raw
-	// Whitespace and zero-width marks can interleave, so loop until stable.
 	for {
 		before := s
 		s = strings.TrimSpace(s)
 		s = strings.Trim(s, zeroWidth)
 		if s == before {
-			break
+			return s
 		}
 	}
-	if len(s) >= 2 {
-		if (s[0] == '"' && s[len(s)-1] == '"') || (s[0] == '\'' && s[len(s)-1] == '\'') {
-			s = strings.TrimSpace(s[1 : len(s)-1])
-		}
-	}
-	return s
 }

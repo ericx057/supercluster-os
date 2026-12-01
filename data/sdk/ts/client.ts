@@ -104,13 +104,22 @@ export class Client {
     if (!opts.token) {
       throw new Error("token is required");
     }
-    if (opts.baseUrl.startsWith("https://") && !opts.fetch && !opts.tls) {
+    let parsed: URL;
+    try {
+      parsed = new URL(opts.baseUrl);
+    } catch {
+      throw new Error("baseUrl must be a valid http:// or https:// URL");
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error("baseUrl must use http:// or https://");
+    }
+    if (parsed.protocol === "https:" && !opts.fetch) {
       throw new Error(
         "TLS options (ca, cert, key) are required for https:// URLs — " +
         "pass a fetch bound to an mTLS undici Agent via opts.fetch"
       );
     }
-    this.base = opts.baseUrl.replace(/\/$/, "");
+    this.base = opts.baseUrl.replace(/\/+$/, "");
     this.token = opts.token;
     this.fetchFn = opts.fetch ?? (globalThis.fetch as FetchFn);
   }
@@ -138,7 +147,7 @@ export class Client {
 
   async cleanJobStatus(params: CleanJobStatusParams): Promise<JobStatus> {
     const query = new URLSearchParams({ tenant: params.tenant }).toString();
-    return this.get<JobStatus>(`/v1/clean_job/${params.jobId}/status?${query}`);
+    return this.get<JobStatus>(`/v1/clean_job/${encodeURIComponent(params.jobId)}/status?${query}`);
   }
 
   private async post<T>(path: string, payload: Record<string, unknown>): Promise<T> {
@@ -177,7 +186,17 @@ export class Client {
       }
       raiseFromEnvelope(body);
     }
-    return (await resp.json()) as T;
+    const decoded = await resp.json();
+    if (
+      (resp.status === 202 || resp.status === 206) &&
+      decoded &&
+      typeof decoded === "object" &&
+      typeof (decoded as Record<string, unknown>).code === "number" &&
+      (decoded as Record<string, unknown>).code !== 0
+    ) {
+      raiseFromEnvelope(decoded);
+    }
+    return decoded as T;
   }
 }
 
@@ -186,12 +205,12 @@ function raiseFromEnvelope(envelope: unknown): never {
   if (typed !== null) {
     throw typed;
   }
-  // Keep the raw code: it may be missing from the ErrorCode enum.
-  const code = (envelope && typeof (envelope as any).code === "number")
-    ? (envelope as any).code as number
+  const rawCode = envelope && typeof (envelope as Record<string, unknown>).code === "number"
+    ? (envelope as Record<string, unknown>).code as number
     : 0;
-  const message = (envelope && typeof (envelope as any).message === "string")
-    ? (envelope as any).message as string
+  const code = rawCode !== 0 ? rawCode : ErrorCode.INTERNAL_ERROR;
+  const message = envelope && typeof (envelope as Record<string, unknown>).message === "string"
+    ? (envelope as Record<string, unknown>).message as string
     : "";
   throw new DataPlaneError(code, message, "DataPlaneError");
 }

@@ -168,15 +168,15 @@ func (s *S3Adapter) listPrefix(ctx context.Context, sc *s3Connection, cls queryC
 		return core.Result{}, s.errs.Wrap(err)
 	}
 
-	// Defensive: the driver should already honour MaxKeys.
 	objects := out.Objects
+	truncated := out.IsTruncated
 	if len(objects) > listCap {
 		objects = objects[:listCap]
+		truncated = true
 	}
 
 	rowCount := int64(len(objects))
 	cursor := ""
-	truncated := out.IsTruncated
 
 	if out.IsTruncated && out.NextContinuationToken != "" {
 		var encErr error

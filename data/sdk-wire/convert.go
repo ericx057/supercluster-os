@@ -61,6 +61,12 @@ func QueryFromProto(p *Query) (core.Query, error) {
 	if p.DeadlineNs < 0 {
 		return core.Query{}, core.New(core.INVALID_QUERY, "sdkwire: negative deadline_ns")
 	}
+	if p.Limit < 0 {
+		return core.Query{}, core.New(core.INVALID_QUERY, "sdkwire: negative limit")
+	}
+	if p.Offset < 0 {
+		return core.Query{}, core.New(core.INVALID_QUERY, "sdkwire: negative offset")
+	}
 	filter, err := FilterDocFromProto(p.Filter)
 	if err != nil {
 		return core.Query{}, fmt.Errorf("sdkwire: query.filter: %w", err)
@@ -80,15 +86,15 @@ func QueryFromProto(p *Query) (core.Query, error) {
 		out.Projection = append([]string(nil), p.Projection...)
 	}
 	if len(p.OrderBy) > 0 {
-		out.OrderBy = make([]core.SortClause, len(p.OrderBy))
-		for i, s := range p.OrderBy {
+		out.OrderBy = make([]core.SortClause, 0, len(p.OrderBy))
+		for _, s := range p.OrderBy {
 			if s == nil {
 				continue
 			}
-			out.OrderBy[i] = core.SortClause{
+			out.OrderBy = append(out.OrderBy, core.SortClause{
 				Field:     s.Field,
 				Direction: sortDirectionFromWire(s.Direction),
-			}
+			})
 		}
 	}
 	if len(p.Parameters) > 0 {
@@ -420,7 +426,16 @@ func FilterDocFromProto(p *FilterDoc) (core.FilterDoc, error) {
 	return core.FilterDoc{Root: root}, nil
 }
 
+const maxFilterDepth = 64
+
 func filterNodeToProto(n core.FilterNode) (*FilterNode, error) {
+	return filterNodeToProtoDepth(n, 0)
+}
+
+func filterNodeToProtoDepth(n core.FilterNode, depth int) (*FilterNode, error) {
+	if depth > maxFilterDepth {
+		return nil, core.New(core.INVALID_QUERY, "sdkwire: filter depth exceeded")
+	}
 	out := &FilterNode{
 		Op:    filterOpToWire(n.Op),
 		Field: n.Field,
@@ -438,7 +453,7 @@ func filterNodeToProto(n core.FilterNode) (*FilterNode, error) {
 	if len(n.Children) > 0 {
 		out.Children = make([]*FilterNode, len(n.Children))
 		for i, c := range n.Children {
-			pc, err := filterNodeToProto(c)
+			pc, err := filterNodeToProtoDepth(c, depth+1)
 			if err != nil {
 				return nil, fmt.Errorf("sdkwire: filter_node.children[%d]: %w", i, err)
 			}
@@ -449,8 +464,15 @@ func filterNodeToProto(n core.FilterNode) (*FilterNode, error) {
 }
 
 func filterNodeFromProto(p *FilterNode) (core.FilterNode, error) {
+	return filterNodeFromProtoDepth(p, 0)
+}
+
+func filterNodeFromProtoDepth(p *FilterNode, depth int) (core.FilterNode, error) {
 	if p == nil {
 		return core.FilterNode{}, nil
+	}
+	if depth > maxFilterDepth {
+		return core.FilterNode{}, core.New(core.INVALID_QUERY, "sdkwire: filter depth exceeded")
 	}
 	out := core.FilterNode{
 		Op:    filterOpFromWire(p.Op),
@@ -469,7 +491,7 @@ func filterNodeFromProto(p *FilterNode) (core.FilterNode, error) {
 	if len(p.Children) > 0 {
 		out.Children = make([]core.FilterNode, len(p.Children))
 		for i, c := range p.Children {
-			cc, err := filterNodeFromProto(c)
+			cc, err := filterNodeFromProtoDepth(c, depth+1)
 			if err != nil {
 				return core.FilterNode{}, fmt.Errorf("sdkwire: filter_node.children[%d]: %w", i, err)
 			}

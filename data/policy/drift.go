@@ -54,19 +54,27 @@ func NewDriftMonitor(tenant string, clock Clock, hook DriftAlertHook) *DriftMoni
 
 func (m *DriftMonitor) Observe(replicaID string, sha [32]byte) {
 	m.mu.Lock()
-	defer m.mu.Unlock()
 	m.replicas[replicaID] = ReplicaState{
 		ID:         replicaID,
 		SHA:        sha,
 		ReportedAt: m.clock.Now(),
 	}
-	m.reconcileLocked()
+	alert, fire := m.reconcileLocked()
+	hook := m.hook
+	m.mu.Unlock()
+	if fire && hook != nil {
+		hook(alert)
+	}
 }
 
 func (m *DriftMonitor) Tick() {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.reconcileLocked()
+	alert, fire := m.reconcileLocked()
+	hook := m.hook
+	m.mu.Unlock()
+	if fire && hook != nil {
+		hook(alert)
+	}
 }
 
 func (m *DriftMonitor) Snapshot() []ReplicaState {
@@ -79,17 +87,16 @@ func (m *DriftMonitor) Snapshot() []ReplicaState {
 	return out
 }
 
-// Must be called with m.mu held. A single replica never fires.
-func (m *DriftMonitor) reconcileLocked() {
+func (m *DriftMonitor) reconcileLocked() (DriftAlert, bool) {
 	if len(m.replicas) < 2 {
 		m.divergedSince = time.Time{}
 		m.alerted = false
-		return
+		return DriftAlert{}, false
 	}
 	if !m.diverged() {
 		m.divergedSince = time.Time{}
 		m.alerted = false
-		return
+		return DriftAlert{}, false
 	}
 	now := m.clock.Now()
 	if m.divergedSince.IsZero() {
@@ -98,15 +105,15 @@ func (m *DriftMonitor) reconcileLocked() {
 	if now.Sub(m.divergedSince) > m.window && !m.alerted {
 		m.alerted = true
 		if m.hook != nil {
-			alert := DriftAlert{
+			return DriftAlert{
 				Severity:   driftSeverityCritical,
 				Tenant:     m.tenant,
 				Replicas:   m.snapshotLocked(),
 				DetectedAt: now,
-			}
-			m.hook(alert)
+			}, true
 		}
 	}
+	return DriftAlert{}, false
 }
 
 // Caller must hold m.mu.

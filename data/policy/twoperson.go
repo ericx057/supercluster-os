@@ -76,6 +76,9 @@ func RecordSecondSign(ctx context.Context, state *SignoffState, operator string,
 	if now.IsZero() {
 		return ErrInvalidTimestamp
 	}
+	if state.State != signoffStatePending {
+		return fmt.Errorf("policy: signoff state %q is not pending", state.State)
+	}
 	if operator == state.FirstSigner {
 		return fmt.Errorf("policy: second signer %q must differ from first signer", operator)
 	}
@@ -83,22 +86,22 @@ func RecordSecondSign(ctx context.Context, state *SignoffState, operator string,
 		return fmt.Errorf("policy: second sign past expiry (created %s, now %s, window %s)",
 			state.CreatedAt, now, SignoffExpiry)
 	}
-	state.SecondSigner = operator
-	state.CompletedAt = now
-	state.State = signoffStateComplete
 	if sink != nil {
 		ev := SignoffCompletedEvent{
 			Tenant:       state.Tenant,
 			Role:         state.Role,
 			BundleSHA:    state.BundleSHA,
 			FirstSigner:  state.FirstSigner,
-			SecondSigner: state.SecondSigner,
-			CompletedAt:  state.CompletedAt,
+			SecondSigner: operator,
+			CompletedAt:  now,
 		}
 		if err := sink.OnSignoffCompleted(ctx, ev); err != nil {
 			return fmt.Errorf("policy: signoff sink: %w", err)
 		}
 	}
+	state.SecondSigner = operator
+	state.CompletedAt = now
+	state.State = signoffStateComplete
 	return nil
 }
 

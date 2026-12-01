@@ -62,14 +62,25 @@ func (e *Engine) Profile(ctx context.Context, src Source, spec ProfileSpec, reda
 		if err != nil {
 			return nil, err
 		}
+		var exactGroups []TupleGroups
 		for _, g := range groups {
 			th := Thresholds{}
 			if len(g.Columns) == 1 {
 				th = thresholdsByColumn[g.Columns[0]]
 			}
-			out = append(out, withObject(spec.Object, duplicates(g, th)))
+			m := withObject(spec.Object, duplicates(g, th))
+			if g.Truncated {
+				m.Estimated = true
+			} else {
+				exactGroups = append(exactGroups, g)
+			}
+			out = append(out, m)
 		}
-		for _, candidate := range candidateKeys(groups, e.maxKeyArity) {
+		arity := e.maxKeyArity
+		if spec.MaxKeyArity > 0 && spec.MaxKeyArity < arity {
+			arity = spec.MaxKeyArity
+		}
+		for _, candidate := range candidateKeys(exactGroups, arity) {
 			out = append(out, withObject(spec.Object, candidate))
 		}
 	}

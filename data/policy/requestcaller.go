@@ -64,8 +64,9 @@ func (g *Gate) CheckInner(ctx context.Context, op Operation, static Caller) (Ada
 	if g == nil || g.svc == nil {
 		return AdapterResult{Err: core.New(core.INTERNAL_ERROR, "policy gate not configured")}, caller
 	}
-	d, ok, err := ResolveActiveDirectives(g.svc, caller, EffectiveInnerOp(ctx, static, op))
-	if err != nil || !ok {
+	effectiveOp := EffectiveInnerOp(ctx, static, op)
+	d, ok, err := ResolveActiveDirectives(g.svc, caller, effectiveOp)
+	if err != nil || !ok || columnScopeRefused(d, effectiveOp) {
 		return AdapterResult{Err: core.New(core.PERMISSION_DENIED, string(ReasonOutOfScope))}, caller
 	}
 	outcome := OutcomeAllow
