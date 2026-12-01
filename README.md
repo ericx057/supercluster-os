@@ -1,4 +1,4 @@
-# Supercluster Data Plane
+# Supercluster Open Source release
 
 A governed data plane for AI agents: every read and write an agent makes against a
 data source is checked against policy, fails closed, and leaves a sealed audit record.
