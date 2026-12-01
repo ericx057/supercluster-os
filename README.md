@@ -23,16 +23,29 @@ The code runs next to your data, with your credentials.
 
 ## Build and test
 
-Requires Go 1.26.
+Requires Go 1.26.11 or later.
 
     go build ./...
     go test -race ./...
 
 Integration tests that need real databases are behind the `integration` build tag.
 
+## Releases
+
+Releases are tagged with [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
+Pin a tag to evaluate a reproducible version:
+
+    go get github.com/ericx057/supercluster-dataplane@v0.1.0
+
+See [CHANGELOG.md](CHANGELOG.md) for what each release contains.
+
+## Configuration and secrets
+
+No credentials are stored in this repository. Adapter configs carry a `secret_ref`
+that your secrets manager resolves at runtime; raw secrets are never marshalled. The `AKIA...` and similar values
+in `*_test.go` files are fake fixtures; `.gitleaksignore` lists them by fingerprint.
+
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). Personal use, research, education, and use
-by nonprofits and government institutions are permitted. Commercial use, including use
-by a company, requires a separate commercial license: contact the copyright holder
-through this repository.
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency licenses.

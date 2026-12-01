@@ -1,6 +1,6 @@
 # `make gen` is the only way data.pb.go and data_grpc.pb.go change; never hand-edit them.
-# Requires protoc, protoc-gen-go and protoc-gen-go-grpc; lint/breaking require buf.
-PROTOC := PATH=/opt/homebrew/opt/protobuf@29/bin:$(HOME)/go/bin:$$PATH protoc
+# Requires protoc 29.x, protoc-gen-go and protoc-gen-go-grpc on PATH; lint/breaking require buf.
+PROTOC ?= protoc
 
 BREAKING_AGAINST ?= .git#branch=main
 
